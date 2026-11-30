@@ -1,0 +1,54 @@
+# Munay como servicio: arranca con el servidor, se reinicia si falla y corre aislado.
+# Lo instala deploy/instalar.sh (y lo actualiza actualizar.sh). Registros: journalctl -u munay
+[Unit]
+Description=Munay (gestión de proyectos)
+After=network-online.target mssql-server.service
+Wants=network-online.target mssql-server.service
+
+[Service]
+Type=simple
+User=munay
+Group=munay
+# «actual» es un enlace a la versión en uso: actualizar o volver atrás es cambiar el enlace.
+WorkingDirectory=/opt/munay/actual
+# Conexión a SQL Server y opciones de producción (root:munay, 640).
+EnvironmentFile=/etc/munay/munay.env
+# Al arrancar aplica las migraciones pendientes de db/ (schema update automático).
+ExecStart=/usr/bin/node --enable-source-maps dist-server/index.js --production
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+# Memoria acotada: Node nunca le quita sitio a SQL Server aunque algo vaya mal.
+Environment=NODE_OPTIONS=--max-old-space-size=384
+MemoryMax=768M
+
+# Aislamiento: sin privilegios, sistema de archivos de solo lectura y solo red IP.
+# Puntuación: systemd-analyze security munay
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# MemoryDenyWriteExecute NO: el compilador JIT de Node lo necesita.
+
+[Install]
+WantedBy=multi-user.target

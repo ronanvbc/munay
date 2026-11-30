@@ -1,0 +1,131 @@
+/* ─── Navegación: grupos desplegables, secciones y páginas de espacio de trabajo ─── */
+.sb-caret {
+  transition: transform 0.15s ease;
+}
+.sb-section-head .sb-caret:not(.sb-caret-open) {
+  transform: rotate(-90deg);
+}
+.sb-group-head {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.sb-group-head .sb-caret {
+  color: var(--text-3);
+  opacity: 0;
+}
+.sb-group-head:hover .sb-caret,
+.sb-group-head:focus-visible .sb-caret {
+  opacity: 1;
+}
+.sb-group-head .sb-caret-open {
+  transform: rotate(90deg);
+}
+.sb-group-active {
+  color: var(--text);
+}
+.sb-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 1px 0 4px 17px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+.sb-group-body .sb-item {
+  height: 26px;
+}
+
+/* Menú con una línea de ayuda bajo cada opción */
+.menu-item-rich {
+  align-items: flex-start;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.menu-item-rich svg {
+  margin-top: 2px;
+}
+.menu-item-rich span {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.menu-item-rich small {
+  font-size: 11.5px;
+}
+
+/* Miembros */
+.members-table td {
+  height: 50px;
+}
+.person-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.person-text .muted {
+  font-size: 12px;
+}
+.th-sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.th-sort:hover,
+.th-sort-on {
+  color: var(--text);
+}
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.presence-on::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+a.label-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* Vistas */
+.view-row {
+  gap: 12px;
+}
+.view-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  align-self: stretch;
+}
+.view-layout {
+  display: inline-flex;
+}
+
+/* Tareas del grupo */
+.issue-key {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.avatar-placeholder {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 50%;
+}
+.page-sub .chips {
+  flex-wrap: wrap;
+}

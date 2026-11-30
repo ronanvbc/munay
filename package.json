@@ -1,0 +1,55 @@
+{
+  "name": "munay",
+  "private": true,
+  "description": "Gestión de proyectos por grupos y estados, con historial completo. Se instala en tu propio servidor.",
+  "license": "AGPL-3.0-only",
+  "author": "Ronald Rodriguez O.",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "tsx watch --clear-screen=false server/index.ts",
+    "dev:client": "vite",
+    "build": "tsc -b && vite build && node scripts/build-server.mjs",
+    "start": "node --enable-source-maps dist-server/index.js --production",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "knip": "knip",
+    "check": "tsc -b && biome check . && knip && vitest run",
+    "audit": "npm audit --omit=dev && npm audit signatures",
+    "preview": "node --enable-source-maps dist-server/index.js --serve-dist",
+    "reset-password": "tsx server/cli/reset-password.ts",
+    "crear-admin": "tsx server/cli/crear-admin.ts",
+    "import-sqlite": "tsx server/cli/import-sqlite.ts",
+    "schema:update": "tsx server/cli/schema.ts update",
+    "schema:status": "tsx server/cli/schema.ts status",
+    "build:server": "node scripts/build-server.mjs",
+    "release": "node scripts/release.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "mssql": "^11.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/mssql": "^12.3.0",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^9.2.5",
+    "esbuild": "0.28.2",
+    "knip": "6.47.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

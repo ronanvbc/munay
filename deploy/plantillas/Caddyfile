@@ -1,0 +1,27 @@
+# Generado por deploy/instalar.sh a partir de deploy/plantillas/Caddyfile.
+# No lo edites aquí: se reescribe en cada instalación y actualización.
+{
+__CORREO__
+}
+
+__DIRECCION__ {
+__TLS__
+
+	# HTTP/2 y HTTP/3 vienen activados: todas las pestañas comparten conexión (sin el límite de 6
+	# conexiones de HTTP/1.1 que congelaba munay con muchas pestañas abiertas).
+
+	# Compresión para todo menos el flujo en tiempo real (/api/events), que debe llegar al momento.
+	@comprimible not path /api/events
+	encode @comprimible zstd gzip
+
+	# munay escucha solo en 127.0.0.1. flush_interval -1: cada evento se envía en cuanto se produce.
+	# Caddy añade X-Forwarded-For con la IP real del cliente (munay la usa con MUNAY_TRUST_PROXY=1).
+	reverse_proxy 127.0.0.1:5174 {
+		flush_interval -1
+	}
+
+	header -Server
+
+	# Registro de accesos al diario del sistema (journalctl -u caddy), que se rota solo.
+	log
+}

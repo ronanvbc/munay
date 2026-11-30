@@ -1,0 +1,168 @@
+/* ---------- Tablero ---------- */
+/* Columnas a toda la altura (toda la columna recibe lo que se suelta) y tarjetas con la información
+   a la vista: grupo, avance, prioridad, responsable, issues y última actualización. */
+.board {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px 20px;
+  overflow-x: auto;
+  align-items: stretch;
+  min-height: 0;
+}
+.column {
+  flex: 0 0 320px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 6px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    opacity 0.12s;
+}
+.column-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Mientras se arrastra: columnas cuyo estado no existe en el grupo del proyecto. */
+.column-blocked {
+  opacity: 0.45;
+}
+.column-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px 10px;
+  flex-wrap: wrap;
+}
+.column-header h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.count {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.column-add {
+  margin-left: auto;
+  opacity: 0.6;
+}
+.column:hover .column-add,
+.column-add:focus-visible {
+  opacity: 1;
+}
+.quick-add {
+  flex-basis: 100%;
+}
+.quick-add input {
+  width: 100%;
+}
+.column-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+  overflow-y: auto;
+  min-height: 60px;
+}
+.column-empty {
+  padding: 18px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+  text-align: center;
+  font-size: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  box-shadow: var(--shadow);
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    transform 0.12s;
+}
+.card:hover {
+  border-color: var(--border-strong);
+  background: var(--hover);
+}
+.card:active {
+  cursor: grabbing;
+}
+.card-dragging {
+  opacity: 0.35;
+}
+.card-drop-before {
+  box-shadow:
+    0 -2px 0 var(--accent),
+    var(--shadow);
+}
+.card-cover {
+  width: calc(100% + 24px);
+  height: 110px;
+  margin: -12px -12px 0;
+  object-fit: cover;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.card-group {
+  display: inline-flex;
+  margin-top: 1px;
+}
+.card-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.card-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.card-icons .prio {
+  margin: 0;
+}
+.progress-ring {
+  flex: none;
+  color: var(--warn);
+}
+.progress-ring-done {
+  color: var(--success);
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-meta .card-time {
+  margin-left: auto;
+  white-space: nowrap;
+}

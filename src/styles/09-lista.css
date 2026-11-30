@@ -1,0 +1,77 @@
+/* ---------- List ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.page-body-flush > .list,
+.page-body-flush > .empty {
+  margin: 0;
+}
+.list-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 6px;
+  font-weight: 600;
+}
+.list-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-weight: 500;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.list-row:hover {
+  background: var(--hover);
+}
+.list-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.list-labels {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.list-progress,
+.list-time {
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.list-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.overdue {
+  color: var(--danger);
+}
+.page-body .list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.page-body .list-row:last-child {
+  border-bottom: 0;
+}

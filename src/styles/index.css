@@ -1,0 +1,35 @@
+/*
+ * Estilos de Munay. El orden importa: las reglas posteriores ganan a las anteriores
+ * con la misma especificidad, así que no reordenes sin revisar la cascada.
+ */
+@import "./01-tokens.css"; /* Variables de color, tipografía y espaciado (temas claro y oscuro) */
+@import "./02-botones.css"; /* Botones */
+@import "./03-estructura.css"; /* Estructura general: barra lateral y zona principal */
+@import "./04-paginas.css"; /* Cabecera y cuerpo de las páginas */
+@import "./05-filtros.css"; /* Barra de filtros y chips de filtros activos */
+@import "./06-menus.css"; /* Menús emergentes y selectores */
+@import "./07-avatares-etiquetas.css"; /* Avatares, etiquetas e iconos */
+@import "./08-tablero.css"; /* Tablero de proyectos */
+@import "./09-lista.css"; /* Lista de proyectos */
+@import "./10-inbox.css"; /* Inbox */
+@import "./11-proyecto.css"; /* Página de proyecto, actividades e issues */
+@import "./12-imagenes.css"; /* Galería de imágenes */
+@import "./13-comentarios.css"; /* Comentarios */
+@import "./14-historial.css"; /* Historial */
+@import "./15-modal.css"; /* Ventanas modales */
+@import "./16-paleta.css"; /* Paleta de comandos */
+@import "./17-formularios.css"; /* Formularios */
+@import "./18-admin.css"; /* Administración */
+@import "./19-sesion.css"; /* Pantallas de inicio de sesión */
+@import "./20-estado.css"; /* Estado de conexión y cola de guardado */
+@import "./21-responsive.css"; /* Pantallas pequeñas */
+@import "./22-cambio-tema.css"; /* Animación del cambio de tema */
+@import "./23-navegacion.css"; /* Navegación, miembros, vistas y tareas del grupo */
+@import "./24-sin-acceso.css"; /* Pantalla «Sin acceso» */
+@import "./25-contrasena.css"; /* Campo de contraseña con ojo */
+@import "./26-dialogos-crear.css"; /* Diálogos para crear issue o proyecto */
+@import "./27-markdown.css"; /* Editor y texto Markdown, adjuntos, edición con un clic */
+@import "./28-issues.css"; /* Issues */
+@import "./29-detalle.css"; /* Páginas de detalle */
+@import "./30-plantillas.css"; /* Plantillas y editor por bloques */
+@import "./31-visor.css"; /* Visor de imágenes a pantalla completa */

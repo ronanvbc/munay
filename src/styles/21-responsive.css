@@ -1,0 +1,68 @@
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .project-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .project-main {
+    overflow: visible;
+    padding: 20px 20px 24px;
+  }
+  .project-aside {
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  .toolbar-group {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    max-height: 40vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-nav,
+  .sb-section-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sb-section {
+    margin: 0;
+  }
+  .sb-section-head,
+  .sb-hint,
+  .sb-footer {
+    display: none;
+  }
+  .page-header,
+  .page-sub,
+  .page-body,
+  .board {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .column {
+    flex-basis: 82vw;
+  }
+  .transfer,
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+  .list-labels,
+  .list-time,
+  .inbox-group {
+    display: none;
+  }
+}

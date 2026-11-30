@@ -1,0 +1,328 @@
+/* ---------- Project page ---------- */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+}
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+}
+.breadcrumb a:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.breadcrumb [aria-current] {
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+.project-main {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 40px 60px;
+}
+.project-aside {
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+}
+.props {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  row-gap: 6px;
+}
+.props dt {
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+.props dd {
+  min-width: 0;
+}
+.props .picker-trigger {
+  width: 100%;
+}
+.props .trigger-text {
+  width: 100%;
+  overflow: hidden;
+}
+.prop-text {
+  padding: 4px 8px;
+  color: var(--text-2);
+}
+.prop-people {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* Debajo de las fechas: «Quedan 13 días», «Venció hace 2 días»… */
+.prop-hint {
+  padding-top: 0;
+  font-size: 12px;
+}
+.due-soon {
+  color: var(--warn);
+}
+.prop-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 2px;
+}
+.prop-progress .progress-track {
+  flex: none;
+  margin: 0 8px;
+}
+.prop-progress .prop-text {
+  padding: 0 8px;
+  font-size: 12px;
+}
+.project-name {
+  width: 100%;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.editable {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  margin-left: -6px;
+}
+.editable:hover {
+  background: var(--hover) !important;
+}
+.editable:focus {
+  background: var(--panel-2) !important;
+  border-color: var(--accent) !important;
+}
+.textarea {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin: 12px 0 18px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab-on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.tab-count {
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--active);
+  color: var(--text-2);
+  font-size: 11px;
+}
+.tab-add {
+  color: var(--accent-hover);
+}
+.tab-end {
+  margin-left: auto;
+}
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.section-title {
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.section-name {
+  flex: 1 1 200px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Items (activities, issues) */
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.item-list:empty {
+  display: none;
+}
+.item + .item {
+  border-top: 1px solid var(--border);
+}
+.item {
+  background: var(--panel);
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px 4px 4px;
+}
+.item-row:hover {
+  background: var(--panel-2);
+}
+.item-title {
+  flex: 1 1 160px;
+}
+.item-done .item-title {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.row-action {
+  opacity: 0;
+}
+.item-row:hover .row-action,
+.row-action:focus-visible {
+  opacity: 1;
+}
+.expand {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.expand:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.expand-on {
+  transform: rotate(90deg);
+}
+.check-round {
+  width: 15px;
+  height: 15px;
+}
+.item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 14px 14px 34px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.detail-props {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.date-input {
+  width: 132px;
+  height: 26px;
+  padding: 0 6px !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-2);
+}
+.date-input:hover {
+  border-color: var(--border-strong) !important;
+}
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.add-row input {
+  flex: 1;
+  background: transparent !important;
+  border-style: dashed !important;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--active);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.2s;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.chip-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}

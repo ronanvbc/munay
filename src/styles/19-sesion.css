@@ -1,0 +1,35 @@
+/* ---------- Auth ---------- */
+.auth {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px 16px;
+  background: radial-gradient(60% 50% at 50% 0%, var(--accent-soft), transparent 70%), var(--bg);
+}
+.auth-card {
+  width: min(380px, 100%);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-lg);
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.auth-card h1 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.auth-card > .muted {
+  margin-bottom: 20px;
+}
+.auth-foot {
+  text-align: center;
+  font-size: 12px;
+}

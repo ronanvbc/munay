@@ -1,0 +1,79 @@
+// Revisión de código (lint) y formato de munay: `npm run lint`, `npm run format`.
+// Cada regla desactivada lleva el motivo. Las excepciones puntuales van en el propio código
+// con `biome-ignore`, para que la regla siga vigilando todo lo demás.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["src/**", "server/**", "shared/**", "tests/**", "scripts/**", "*.ts", "*.json", "*.jsonc"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    // LF también en Windows: es lo que usa el servidor Ubuntu y evita diferencias falsas.
+    "lineEnding": "lf",
+    "lineWidth": 160
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  // El orden de los imports ya lo vigila la prueba de arquitectura; reordenarlos solo añade ruido.
+  "assist": { "actions": { "source": { "organizeImports": "off" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // `r.user!` tras una ruta que exige sesión, `dbConfig!` en pruebas: TypeScript estricto ya cubre el resto.
+        "noNonNullAssertion": "off"
+      },
+      "complexity": {
+        // Los `!important` son deliberados: tema, movimiento reducido y anulaciones de estilos del navegador.
+        "noImportantStyles": "off"
+      },
+      "suspicious": {
+        // `(x ??= []).push(v)` es el modismo para agrupar; no es una asignación por error.
+        "noAssignInExpressions": "off",
+        // Da falsos positivos con `switch` exhaustivos sobre uniones (TypeScript ya lo comprueba).
+        "useIterableCallbackReturn": "off",
+        // Las listas que se pintan por posición (bloques de Markdown ya analizados, huecos de subida) no se reordenan.
+        "noArrayIndexKey": "off"
+      },
+      "a11y": {
+        // Enfocar el primer campo al abrir un diálogo ahorra un clic (decisión de UX de munay).
+        "noAutofocus": "off",
+        // Zonas para soltar archivos y fondos que cierran al hacer clic: tienen alternativa con teclado (Esc, botones).
+        "noNoninteractiveElementInteractions": "off",
+        "noStaticElementInteractions": "off",
+        // `<ul role="listbox">` es el patrón de WAI-ARIA para listas de opciones.
+        "noNoninteractiveElementToInteractiveRole": "off",
+        // Los roles usados son válidos (group, radio, button sobre una zona con enlaces dentro); <fieldset> o
+        // <input type="radio"> nativos cambiarían el aspecto sin mejorar nada para el lector de pantalla.
+        "useSemanticElements": "off",
+        // PasswordInput envuelve un <input>: la etiqueta sí tiene control.
+        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["PasswordInput"] } }
+      }
+    }
+  },
+  "css": {
+    "linter": { "enabled": true }
+  },
+  "overrides": [
+    {
+      // El orden de la cascada está verificado (CSS compilado idéntico); reordenar reglas para contentar al linter sería arriesgado.
+      "includes": ["src/styles/**"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    },
+    {
+      // En las pruebas, las respuestas de la API se leen como `any` a propósito.
+      "includes": ["**/*.test.ts", "**/*.test.tsx"],
+      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    }
+  ]
+}

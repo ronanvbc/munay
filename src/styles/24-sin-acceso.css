@@ -1,0 +1,67 @@
+/* ─── Sin acceso ─── */
+.no-access {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  margin: auto;
+  padding: 40px 20px;
+  text-align: center;
+  animation: no-access-in 0.25s ease-out;
+}
+@keyframes no-access-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Ilustración propia en SVG: usa los colores del tema, sin tarjeta blanca de fondo. */
+.no-access-art {
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+.no-access h1 {
+  margin: 0;
+  font-size: 20px;
+}
+.no-access p {
+  margin: 0;
+  line-height: 1.5;
+}
+.no-access-path {
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text-3);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.no-access-request {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+.no-access-request .btn {
+  align-self: center;
+}
+.no-access-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--text) !important;
+}
+.no-access-sent svg {
+  color: var(--success);
+}

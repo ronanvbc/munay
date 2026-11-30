@@ -1,0 +1,486 @@
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Bootstrap } from '../shared/types';
+import { createApp } from './app';
+import { dropDatabase } from './data/repo';
+import { testDbConfig } from './data/testDb';
+
+const dbConfig = testDbConfig();
+let app: Awaited<ReturnType<typeof createApp>>;
+let base = '';
+
+/** A tiny client that keeps its own session cookie, like one browser. */
+function client() {
+  let cookie = '';
+  return async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const res = await fetch(base + path, {
+      method,
+      headers: {
+        'x-munay': '1',
+        ...(body !== undefined && !(body instanceof Uint8Array) ? { 'content-type': 'application/json' } : {}),
+        ...(cookie ? { cookie } : {}),
+        ...headers,
+      },
+      body: body === undefined ? undefined : body instanceof Uint8Array ? new Blob([new Uint8Array(body)]) : JSON.stringify(body),
+    });
+    const set = res.headers.get('set-cookie');
+    if (set) cookie = set.split(';')[0];
+    const type = res.headers.get('content-type') ?? '';
+    // Respuesta JSON sin tipar: cada prueba comprueba la forma que espera.
+    const data: any = type.includes('json') ? await res.json() : null;
+    return { status: res.status, data };
+  };
+}
+
+/** Cookie de sesión de un usuario, para peticiones con fetch directo (descargas, streams). */
+async function loginCookie(username: string, password = 'secreto123') {
+  const res = await fetch(`${base}/api/login`, {
+    method: 'POST',
+    headers: { 'x-munay': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  return (res.headers.get('set-cookie') ?? '').split(';')[0];
+}
+
+const admin = client();
+const ana = client();
+const beto = client();
+let groupA = '';
+let groupB = '';
+let imageB = '';
+let projectB = '';
+
+describe.skipIf(!dbConfig)('API sobre SQL Server', () => {
+  beforeAll(async () => {
+    app = await createApp({ db: dbConfig!, maintenanceMs: 0 });
+    await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
+    base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
+
+    expect((await admin('POST', '/api/setup', { username: 'root', name: 'Admin', password: 'secreto123' })).status).toBe(200);
+    groupA = (await admin('POST', '/api/admin/groups', { name: 'Grupo A', color: '#3b82f6' })).data.id;
+    groupB = (await admin('POST', '/api/admin/groups', { name: 'Grupo B', color: '#ec4899' })).data.id;
+    await admin('POST', '/api/admin/users', { username: 'ana', name: 'Ana', password: 'secreto123', groupIds: [groupA] });
+    await admin('POST', '/api/admin/users', { username: 'beto', name: 'Beto', password: 'secreto123', groupIds: [groupB] });
+    expect((await ana('POST', '/api/login', { username: 'ana', password: 'secreto123' })).status).toBe(200);
+    expect((await beto('POST', '/api/login', { username: 'beto', password: 'secreto123' })).status).toBe(200);
+
+    // Beto creates a project with an image in group B.
+    const bootB: Bootstrap = (await beto('GET', '/api/bootstrap')).data;
+    const stateB = bootB.groups[0].workspace.states[0].id;
+    projectB = 'proyecto-b';
+    await beto('POST', `/api/groups/${groupB}/actions`, { action: { type: 'project/create', id: projectB, name: 'Secreto B', stateId: stateB } });
+    imageB = (await beto('POST', `/api/groups/${groupB}/images`, new Uint8Array([137, 80, 78, 71]), { 'content-type': 'image/png' })).data.id;
+    await beto('POST', `/api/groups/${groupB}/actions`, {
+      action: { type: 'images/add', projectId: projectB, target: { kind: 'project' }, imageIds: [imageB] },
+    });
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await dropDatabase(dbConfig!);
+  });
+
+  describe('group isolation', () => {
+    it('only sends a member the groups they belong to, and only people they share a group with', async () => {
+      const boot: Bootstrap = (await ana('GET', '/api/bootstrap')).data;
+      expect(boot.groups.map((g) => g.name)).toEqual(['Grupo A']);
+      expect(JSON.stringify(boot)).not.toContain('Secreto B');
+      expect(boot.users.map((u) => u.username).sort()).toEqual(['ana', 'root']);
+    });
+
+    it('refuses reads and writes on another group as if it did not exist', async () => {
+      const stateA = (await ana('GET', '/api/bootstrap')).data.groups[0].workspace.states[0].id;
+      const write = await ana('POST', `/api/groups/${groupB}/actions`, { action: { type: 'project/delete', projectId: projectB } });
+      expect(write.status).toBe(404);
+      expect((await ana('GET', `/api/images/${imageB}`)).status).toBe(404);
+      expect((await ana('POST', `/api/groups/${groupB}/images`, new Uint8Array([1]), { 'content-type': 'image/png' })).status).toBe(404);
+      // Attaching group B's image inside group A is rejected too.
+      await ana('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/create', id: 'pa', name: 'A', stateId: stateA } });
+      const steal = await ana('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'images/add', projectId: 'pa', target: { kind: 'project' }, imageIds: [imageB] },
+      });
+      expect(steal.status).toBe(400);
+    });
+
+    it('rejects assigning someone from another group', async () => {
+      const boot: Bootstrap = (await beto('GET', '/api/bootstrap')).data;
+      const anaId = (await admin('GET', '/api/admin/overview')).data.users.find((u: { username: string }) => u.username === 'ana').id;
+      expect(boot.users.some((u) => u.id === anaId)).toBe(false);
+      const res = await beto('POST', `/api/groups/${groupB}/actions`, {
+        action: { type: 'project/update', projectId: projectB, patch: { assigneeId: anaId } },
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('lets the admin see and edit every group', async () => {
+      const boot: Bootstrap = (await admin('GET', '/api/bootstrap')).data;
+      expect(boot.groups.map((g) => g.name).sort()).toEqual(['General', 'Grupo A', 'Grupo B']);
+      expect((await admin('GET', `/api/images/${imageB}`)).status).toBe(200);
+      const res = await admin('POST', `/api/groups/${groupB}/actions`, { action: { type: 'project/rename', projectId: projectB, name: 'Revisado' } });
+      expect(res.status).toBe(200);
+      expect(res.data.workspace.history.at(-1)).toMatchObject({ action: 'Proyecto renombrado', actorName: 'Admin' });
+    });
+  });
+
+  describe('visibilidad por proyecto (lead, miembros, quien lo creó)', () => {
+    const eva = client();
+    const fede = client();
+    let ids: Record<string, string> = {};
+    let stateA = '';
+
+    beforeAll(async () => {
+      for (const u of ['eva', 'fede'])
+        await admin('POST', '/api/admin/users', { username: u, name: u.toUpperCase(), password: 'secreto123', groupIds: [groupA] });
+      await eva('POST', '/api/login', { username: 'eva', password: 'secreto123' });
+      await fede('POST', '/api/login', { username: 'fede', password: 'secreto123' });
+      ids = Object.fromEntries((await admin('GET', '/api/admin/overview')).data.users.map((u: { username: string; id: string }) => [u.username, u.id]));
+      stateA = (await eva('GET', '/api/bootstrap')).data.groups[0].workspace.states[0].id;
+      // Eva crea un proyecto privado (sin miembros) con ella como lead.
+      await eva('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'project/create', id: 'privado', name: 'Solo de Eva', stateId: stateA, assigneeId: ids.eva },
+      });
+    });
+
+    const projectNames = async (c: ReturnType<typeof client>) =>
+      ((await c('GET', '/api/bootstrap')).data as Bootstrap).groups.flatMap((g) => g.workspace.projects.map((p) => p.name));
+
+    it('otro miembro del grupo no lo ve ni puede tocarlo; el administrador sí lo ve', async () => {
+      expect(await projectNames(fede)).not.toContain('Solo de Eva');
+      expect(JSON.stringify((await fede('GET', '/api/bootstrap')).data)).not.toContain('Solo de Eva');
+      const write = await fede('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/rename', projectId: 'privado', name: 'Mío' } });
+      expect(write.status).toBe(404);
+      expect(await projectNames(admin)).toContain('Solo de Eva');
+    });
+
+    it('al añadirlo como miembro lo ve, pero no puede cambiar el lead ni los miembros', async () => {
+      const add = await eva('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'project/update', projectId: 'privado', patch: { memberIds: [ids.fede] } },
+      });
+      expect(add.status).toBe(200);
+      expect(await projectNames(fede)).toContain('Solo de Eva');
+      const takeOver = await fede('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'project/update', projectId: 'privado', patch: { assigneeId: ids.fede } },
+      });
+      expect(takeOver.status).toBe(403);
+      // Pero sí trabaja en él.
+      const issue = await fede('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'issue/add', projectId: 'privado', id: 'issue-fede', title: 'Revisar', priority: 'media', assigneeId: ids.eva },
+      });
+      expect(issue.status).toBe(200);
+    });
+
+    it('no se asigna una tarea a quien no participa en el proyecto', async () => {
+      const res = await eva('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'issue/update', projectId: 'privado', issueId: 'issue-fede', patch: { assigneeId: ids.ana } },
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('al quitarlo de miembros deja de verlo', async () => {
+      await eva('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/update', projectId: 'privado', patch: { memberIds: [] } } });
+      expect(await projectNames(fede)).not.toContain('Solo de Eva');
+    });
+  });
+
+  describe('accounts and security', () => {
+    it('keeps admin endpoints for admins and requires a session', async () => {
+      expect((await ana('GET', '/api/admin/overview')).status).toBe(403);
+      expect((await client()('GET', '/api/bootstrap')).status).toBe(401);
+    });
+
+    it('blocks writes without the anti-CSRF header', async () => {
+      const res = await ana('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/delete', projectId: 'pa' } }, { 'x-munay': '' });
+      expect(res.status).toBe(403);
+    });
+
+    it('rejects malformed actions without touching data', async () => {
+      const res = await ana('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/rename', projectId: 'pa', name: { evil: 1 } } });
+      expect(res.status).toBe(400);
+    });
+
+    it('locks login after repeated failures and logs out deactivated users', async () => {
+      const intruder = client();
+      for (let i = 0; i < 5; i++) expect((await intruder('POST', '/api/login', { username: 'beto', password: 'mal' })).status).toBe(401);
+      expect((await intruder('POST', '/api/login', { username: 'beto', password: 'secreto123' })).status).toBe(429);
+
+      const betoId = (await admin('GET', '/api/admin/overview')).data.users.find((u: { username: string }) => u.username === 'beto').id;
+      await admin('PATCH', `/api/admin/users/${betoId}`, { active: false });
+      expect((await beto('GET', '/api/bootstrap')).status).toBe(401);
+    });
+
+    it('never leaves the system without an active admin', async () => {
+      const rootId = (await admin('GET', '/api/session')).data.user.id;
+      expect((await admin('PATCH', `/api/admin/users/${rootId}`, { isAdmin: false })).status).toBe(400);
+    });
+
+    it('records administrative actions in the audit log', async () => {
+      const audit = (await admin('GET', '/api/admin/overview')).data.audit.map((a: { action: string }) => a.action);
+      expect(audit).toEqual(expect.arrayContaining(['Instalación inicial', 'Grupo creado', 'Usuario creado', 'Usuario editado']));
+    });
+  });
+
+  describe('autoría: eliminar un proyecto', () => {
+    const carla = client();
+    it('solo lo elimina quien lo creó (o un administrador); el rechazo es 403 con el motivo', async () => {
+      await admin('POST', '/api/admin/users', { username: 'carla', name: 'Carla', password: 'secreto123', groupIds: [groupA] });
+      expect((await carla('POST', '/api/login', { username: 'carla', password: 'secreto123' })).status).toBe(200);
+      const state = ((await carla('GET', '/api/bootstrap')).data as Bootstrap).groups.find((g) => g.id === groupA)!.workspace.states[0].id;
+      // Ana es miembro de «de-carla»: lo ve, pero no lo creó.
+      const anaId = ((await ana('GET', '/api/bootstrap')).data as Bootstrap).me.id;
+      for (const id of ['de-carla', 'de-carla-2'])
+        expect(
+          (await carla('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/create', id, name: id, stateId: state, memberIds: [anaId] } }))
+            .status,
+        ).toBe(200);
+
+      const denied = await ana('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/delete', projectId: 'de-carla' } });
+      expect(denied.status).toBe(403);
+      expect(denied.data.error).toMatch(/autor o un administrador/);
+
+      expect((await carla('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/delete', projectId: 'de-carla' } })).status).toBe(200);
+      expect((await admin('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/delete', projectId: 'de-carla-2' } })).status).toBe(200);
+      const left = ((await carla('GET', '/api/bootstrap')).data as Bootstrap).groups.find((g) => g.id === groupA)!.workspace.projects.map((p) => p.id);
+      expect(left).not.toContain('de-carla');
+      expect(left).not.toContain('de-carla-2');
+    });
+  });
+
+  describe('claves de grupo y solicitudes de acceso', () => {
+    it('cada grupo tiene una clave única y editable', async () => {
+      const overview = (await admin('GET', '/api/admin/overview')).data;
+      const keys = overview.groups.map((g: { key: string }) => g.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const k of keys) expect(k).toMatch(/^[A-Z][A-Z0-9]{1,5}$/);
+      expect((await admin('PATCH', `/api/admin/groups/${groupA}`, { key: 'ga' })).status).toBe(200);
+      expect((await admin('PATCH', `/api/admin/groups/${groupB}`, { key: 'GA' })).status).toBe(409);
+      expect((await admin('PATCH', `/api/admin/groups/${groupB}`, { key: '1x' })).status).toBe(400);
+      const boot: Bootstrap = (await ana('GET', '/api/bootstrap')).data;
+      expect(boot.groups.find((g) => g.id === groupA)?.key).toBe('GA');
+    });
+
+    it('pedir acceso avisa a los administradores y responde igual exista o no', async () => {
+      const inboxBefore = (await admin('GET', '/api/bootstrap')).data.notifications.length;
+      const keyB = (await admin('GET', '/api/admin/overview')).data.groups.find((g: { id: string }) => g.id === groupB).key;
+      const real = await ana('POST', '/api/access-requests', { path: `/grupo/${keyB}`, message: 'Me asignaron una tarea' });
+      const fake = await ana('POST', '/api/access-requests', { path: '/grupo/NOEXIS' });
+      expect(real.status).toBe(200);
+      expect(fake.status).toBe(200);
+      expect(real.data).toEqual(fake.data);
+      const notes = (await admin('GET', '/api/bootstrap')).data.notifications;
+      expect(notes.length).toBe(inboxBefore + 1);
+      expect(notes[0]).toMatchObject({ kind: 'acceso', groupId: groupB });
+      expect(notes[0].text).toContain('Me asignaron una tarea');
+      // Repetir la misma solicitud enseguida no vuelve a molestar.
+      expect((await ana('POST', '/api/access-requests', { path: `/grupo/${keyB}` })).status).toBe(429);
+    });
+
+    it('quien no tiene acceso sigue sin poder leer nada del grupo por la API', async () => {
+      expect((await ana('POST', `/api/groups/${groupB}/actions`, { action: { type: 'project/rename', projectId: projectB, name: 'x' } })).status).toBe(404);
+      const boot: Bootstrap = (await ana('GET', '/api/bootstrap')).data;
+      expect(boot.groups.some((g) => g.id === groupB)).toBe(false);
+    });
+  });
+
+  describe('archivos adjuntos', () => {
+    const pdf = new TextEncoder().encode('%PDF-1.4\n%prueba\n');
+
+    it('sube y sirve un PDF solo a quien ve el grupo', async () => {
+      const up = await ana('POST', `/api/groups/${groupA}/files`, pdf, { 'x-file-name': encodeURIComponent('Acta reunión.pdf') });
+      expect(up.status).toBe(200);
+      expect(up.data).toMatchObject({ name: 'Acta reunión.pdf', size: pdf.length });
+      const info = await ana('GET', `/api/files/${up.data.id}/info`);
+      expect(info.data).toMatchObject({ name: 'Acta reunión.pdf', type: 'application/pdf', size: pdf.length });
+      // Alguien que solo está en el grupo B: para él el archivo no existe.
+      await admin('POST', '/api/admin/users', { username: 'bruno', name: 'Bruno', password: 'secreto123', groupIds: [groupB] });
+      const bruno = client();
+      await bruno('POST', '/api/login', { username: 'bruno', password: 'secreto123' });
+      expect((await bruno('GET', `/api/files/${up.data.id}/info`)).status).toBe(404);
+      expect((await bruno('GET', `/api/files/${up.data.id}`)).status).toBe(404);
+    });
+
+    it('el PDF se abre en el navegador; con ?descargar=1 o si es otro tipo, se descarga aislado', async () => {
+      const id = (await ana('POST', `/api/groups/${groupA}/files`, pdf, { 'x-file-name': 'a.pdf' })).data.id;
+      const csv = (await ana('POST', `/api/groups/${groupA}/files`, new TextEncoder().encode('a,b\n1,2'), { 'x-file-name': 'datos.csv' })).data.id;
+      const cookie = await loginCookie('ana');
+      const open = await fetch(`${base}/api/files/${id}`, { headers: { cookie } });
+      expect(open.headers.get('content-disposition')).toMatch(/^inline/);
+      const down = await fetch(`${base}/api/files/${csv}`, { headers: { cookie } });
+      expect(down.headers.get('content-disposition')).toMatch(/^attachment; filename\*=UTF-8''datos\.csv/);
+      expect(down.headers.get('content-security-policy')).toContain('sandbox');
+      expect(await down.text()).toBe('a,b\n1,2');
+    });
+
+    it('rechaza tipos peligrosos o no admitidos y PDF falsos', async () => {
+      for (const name of ['virus.exe', 'pagina.html', 'dibujo.svg', 'script.js', 'sin-extension'])
+        expect((await ana('POST', `/api/groups/${groupA}/files`, new Uint8Array([1, 2, 3]), { 'x-file-name': name })).status).toBe(415);
+      expect((await ana('POST', `/api/groups/${groupA}/files`, new TextEncoder().encode('<html>'), { 'x-file-name': 'falso.pdf' })).status).toBe(415);
+    });
+  });
+
+  describe('directorio de miembros', () => {
+    it('cada persona trae fecha de alta, última actividad y presencia', async () => {
+      const boot: Bootstrap = (await ana('GET', '/api/bootstrap')).data;
+      const me = boot.users.find((u) => u.id === boot.me.id)!;
+      expect(typeof me.createdAt).toBe('number');
+      // Ana acaba de usar la app: su última actividad es de ahora mismo.
+      expect(Date.now() - (me.lastSeenAt ?? 0)).toBeLessThan(60_000);
+      expect(typeof me.online).toBe('boolean');
+    });
+  });
+
+  describe('secuencia de eventos en vivo', () => {
+    const stateA = async () => ((await ana('GET', '/api/bootstrap')).data as Bootstrap).groups[0].workspace.states[0].id;
+
+    it('cada acción confirmada devuelve un seq creciente', async () => {
+      const first = await ana('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'project/create', id: 'proyecto-seq', name: 'Secuencia', stateId: await stateA() },
+      });
+      expect(first.status).toBe(200);
+      expect(typeof first.data.seq).toBe('number');
+
+      const second = await ana('POST', `/api/groups/${groupA}/actions`, {
+        action: { type: 'project/rename', projectId: 'proyecto-seq', name: 'Secuencia 2' },
+      });
+      expect(second.data.seq).toBeGreaterThan(first.data.seq);
+    });
+
+    it('emite cada evento con id y seq, y el latido inicial', async () => {
+      const login = await fetch(`${base}/api/login`, {
+        method: 'POST',
+        headers: { 'x-munay': '1', 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'ana', password: 'secreto123' }),
+      });
+      const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0];
+      expect(login.status).toBe(200);
+
+      const control = new AbortController();
+      const stream = await fetch(`${base}/api/events`, { headers: { cookie }, signal: control.signal });
+      expect(stream.headers.get('content-type')).toContain('text/event-stream');
+      const reader = stream.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      const until = async (needle: string) => {
+        const deadline = Date.now() + 3000;
+        while (!buffer.includes(needle) && Date.now() < deadline) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+        }
+        return buffer;
+      };
+
+      try {
+        expect(await until(': conectado')).toContain('retry: 2000');
+        await ana('POST', `/api/groups/${groupA}/actions`, {
+          action: { type: 'project/rename', projectId: 'proyecto-seq', name: 'Secuencia 3' },
+        });
+        const frame = await until('"type":"group"');
+        expect(frame).toMatch(/id: \d+/);
+        expect(frame).toContain('"seq"');
+        // La época identifica el proceso: tras un reinicio el cliente reinicia su contador.
+        expect(frame).toMatch(/"epoch":"\d+"/);
+      } finally {
+        await reader.cancel().catch(() => undefined);
+        control.abort();
+      }
+    });
+  });
+
+  describe('endurecimiento', () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    it('rechaza un archivo que dice ser imagen pero no lo es', async () => {
+      const fake = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>');
+      const res = await ana('POST', `/api/groups/${groupA}/images`, fake, { 'content-type': 'image/png' });
+      expect(res.status).toBe(415);
+      const jpegAsPng = await ana('POST', `/api/groups/${groupA}/images`, new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), { 'content-type': 'image/png' });
+      expect(jpegAsPng.status).toBe(415);
+      expect((await ana('POST', `/api/groups/${groupA}/images`, pngBytes, { 'content-type': 'image/png' })).status).toBe(200);
+    });
+
+    it('el mantenimiento borra imágenes huérfanas antiguas y conserva las usadas', async () => {
+      const orphan = (await ana('POST', `/api/groups/${groupA}/images`, pngBytes, { 'content-type': 'image/png' })).data.id;
+      // Recién subida: dentro del margen de gracia, se conserva.
+      await app.maintenance(Date.now(), { orphanImages: true });
+      expect((await ana('GET', `/api/images/${orphan}`)).status).toBe(200);
+      // Un día después nadie la usa: se borra. La imagen adjunta del grupo B sigue.
+      // Desactivado por defecto: sin la opción no se borra nada.
+      expect((await app.maintenance(Date.now() + 25 * 3600_000)).images).toBe(0);
+      expect((await ana('GET', `/api/images/${orphan}`)).status).toBe(200);
+      const result = await app.maintenance(Date.now() + 25 * 3600_000, { orphanImages: true });
+      expect(result.images).toBeGreaterThanOrEqual(1);
+      expect((await ana('GET', `/api/images/${orphan}`)).status).toBe(404);
+      expect((await admin('GET', `/api/images/${imageB}`)).status).toBe(200);
+    });
+
+    it('cambiar la contraseña cierra las demás sesiones, no la actual', async () => {
+      await admin('POST', '/api/admin/users', { username: 'carla', name: 'Carla', password: 'secreto123', groupIds: [groupA] });
+      const laptop = client();
+      const phone = client();
+      expect((await laptop('POST', '/api/login', { username: 'carla', password: 'secreto123' })).status).toBe(200);
+      expect((await phone('POST', '/api/login', { username: 'carla', password: 'secreto123' })).status).toBe(200);
+      const change = await laptop('PATCH', '/api/me', { currentPassword: 'secreto123', newPassword: 'nueva-clave-1' });
+      expect(change.status).toBe(200);
+      expect((await laptop('GET', '/api/bootstrap')).status).toBe(200);
+      expect((await phone('GET', '/api/bootstrap')).status).toBe(401);
+    });
+
+    it('desactivar una cuenta corta también su conexión en vivo', async () => {
+      await admin('POST', '/api/admin/users', { username: 'dani', name: 'Dani', password: 'secreto123', groupIds: [groupA] });
+      const login = await fetch(`${base}/api/login`, {
+        method: 'POST',
+        headers: { 'x-munay': '1', 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'dani', password: 'secreto123' }),
+      });
+      const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0];
+      const stream = await fetch(`${base}/api/events`, { headers: { cookie } });
+      const reader = stream.body!.getReader();
+      await reader.read(); // primeras líneas: retry + conectado
+
+      const daniId = (await admin('GET', '/api/admin/overview')).data.users.find((u: { username: string }) => u.username === 'dani').id;
+      await admin('PATCH', `/api/admin/users/${daniId}`, { active: false });
+
+      const deadline = Date.now() + 3000;
+      let done = false;
+      while (!done && Date.now() < deadline) done = (await reader.read()).done;
+      expect(done).toBe(true);
+    });
+
+    it('un usuario inexistente cuesta lo mismo que uno real (no se puede enumerar)', async () => {
+      const probe = client();
+      const time = async (username: string) => {
+        const t = performance.now();
+        await probe('POST', '/api/login', { username, password: 'incorrecta' });
+        return performance.now() - t;
+      };
+      // Calentamiento del hash señuelo.
+      await time('nadie-existe-0');
+      const real = await time('ana');
+      const fake = await time('nadie-existe-1');
+      // Antes: el inexistente respondía sin derivar la clave (≈0 ms frente a decenas).
+      expect(fake).toBeGreaterThan(real * 0.4);
+    });
+  });
+
+  describe('instalación inicial concurrente', () => {
+    it('dos peticiones simultáneas crean un solo administrador', async () => {
+      const freshDb = testDbConfig()!;
+      const fresh = await createApp({ db: freshDb, maintenanceMs: 0 });
+      await new Promise<void>((r) => fresh.server.listen(0, '127.0.0.1', r));
+      const url = `http://127.0.0.1:${(fresh.server.address() as AddressInfo).port}/api/setup`;
+      const send = (username: string) =>
+        fetch(url, {
+          method: 'POST',
+          headers: { 'x-munay': '1', 'content-type': 'application/json' },
+          body: JSON.stringify({ username, name: username, password: 'secreto123' }),
+        }).then((r) => r.status);
+      try {
+        const statuses = await Promise.all([send('primero'), send('segundo')]);
+        expect(statuses.sort()).toEqual([200, 409]);
+      } finally {
+        await fresh.close();
+        await dropDatabase(freshDb);
+      }
+    });
+  });
+});

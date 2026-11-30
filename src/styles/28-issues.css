@@ -1,0 +1,54 @@
+/* ---------- Issues ---------- */
+.issues-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.issue-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.issue-row + .issue-row {
+  border-top: 1px solid var(--border);
+}
+.issue-row:hover {
+  background: var(--hover);
+}
+.issue-row:focus-visible {
+  outline-offset: -2px;
+}
+.issue-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.issue-row-done .issue-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+.issue-labels {
+  flex-wrap: nowrap;
+}
+.issue-date {
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}

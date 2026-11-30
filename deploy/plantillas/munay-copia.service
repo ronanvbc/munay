@@ -1,0 +1,13 @@
+# Copia de seguridad de la base munay (la lanza munay-copia.timer cada noche).
+# A mano: sudo systemctl start munay-copia   ·   Registros: journalctl -u munay-copia
+[Unit]
+Description=Copia de seguridad de la base de munay
+After=mssql-server.service
+Requires=mssql-server.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/munay/actual/deploy/copia-seguridad.sh
+# Sin prisa: que no le quite CPU ni disco a quien está usando munay.
+Nice=10
+IOSchedulingClass=idle

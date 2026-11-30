@@ -1,0 +1,99 @@
+/* ---------- Filters ---------- */
+.filterbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+/* Chips de filtros activos: se leen de la tabla de filtros, no de código duplicado. */
+.filter-chips {
+  max-width: 100%;
+}
+.filter-chips .chip {
+  height: 24px;
+  font-size: 11px;
+}
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.filter-search input {
+  width: 160px;
+  height: 26px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.filterbar .picker-trigger .trigger-text {
+  height: 28px;
+  border: 1px dashed var(--border-strong);
+}
+.filterbar .filter-on .trigger-text {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.trigger-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.picker-trigger:hover .trigger-text {
+  background: var(--hover);
+  color: var(--text);
+}
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.segmented button,
+.segmented a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.segmented a:hover,
+.segmented button:hover {
+  color: var(--text);
+}
+.segmented button.on,
+.segmented a.on {
+  background: var(--active);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}

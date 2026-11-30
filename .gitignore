@@ -1,0 +1,45 @@
+# Dependencias y compilados
+node_modules/
+dist/
+dist-server/
+release/
+coverage/
+*.tsbuildinfo
+
+# ─── Secretos: NUNCA al repositorio ───
+# Configuración por entorno (contraseñas de base de datos, etc.)
+.env
+.env.*
+!.env.example
+!.env.production.example
+local.properties
+*.local
+# Certificados y claves
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+
+# Datos locales: bases SQLite antiguas, copias, volcados.
+# Con «/» delante: solo la carpeta data/ de la raíz. Sin ella se ignoraría también server/data/
+# (acceso a la base y migraciones) y el proyecto subido a Git no arrancaría.
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.bak
+*.bacpac
+*.mdf
+*.ldf
+
+# Registros y archivos del sistema/editor
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,7 @@
+# Todo el texto con finales de línea LF, también al descargarlo en Windows: Biome exige LF y así el
+# repositorio no se llena de cambios fantasma por CRLF.
+* text=auto eol=lf
+
+# Los scripts de bash se ejecutan en el servidor Linux: siempre con finales de línea LF.
+*.sh text eol=lf
+deploy/plantillas/* text eol=lf

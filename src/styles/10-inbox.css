@@ -1,0 +1,64 @@
+/* ---------- Inbox ---------- */
+.inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.inbox li + li {
+  border-top: 1px solid var(--border);
+}
+.inbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 0;
+  background: var(--panel);
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-row:hover {
+  background: var(--hover);
+}
+.inbox-unread {
+  color: var(--text);
+}
+.inbox-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.inbox-unread .inbox-dot {
+  background: var(--accent);
+}
+.inbox-icon {
+  flex: none;
+  color: var(--text-3);
+}
+.inbox-text {
+  flex: 1;
+  min-width: 0;
+}
+.inbox-unread .inbox-text {
+  font-weight: 500;
+}
+.inbox-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.inbox-row time {
+  flex: none;
+  color: var(--text-3);
+  font-size: 12px;
+}

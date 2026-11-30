@@ -1,0 +1,13 @@
+/* ─── Cambio de tema: «ola» circular desde el punto del clic (ver src/app/theme.ts) ─── */
+/* Durante el cambio se desactivan los fundidos por defecto: el recorte circular hace todo el trabajo. */
+:root.theme-wave::view-transition-old(root),
+:root.theme-wave::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.theme-wave::view-transition-old(root) {
+  z-index: 1;
+}
+:root.theme-wave::view-transition-new(root) {
+  z-index: 2;
+}

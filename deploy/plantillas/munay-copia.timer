@@ -1,0 +1,13 @@
+# Cada noche a las 03:30 (hora del servidor), con hasta 15 minutos de margen al azar.
+# Si el servidor estaba apagado a esa hora, la copia se hace al encenderlo (Persistent).
+# Próxima ejecución: systemctl list-timers munay-copia
+[Unit]
+Description=Copia de seguridad nocturna de munay
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
