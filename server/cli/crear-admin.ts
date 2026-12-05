@@ -32,7 +32,7 @@ async function main() {
     if (!name || name.length > 200) throw new Error('Indica tu nombre.');
     const password = await askHidden('Contraseña (no se ve al escribir): ');
     const problem = passwordProblem(password);
-    if (problem) throw new Error(problem);
+    if (problem) throw new Error(problem.message);
     if ((await askHidden('Repítela: ')) !== password) throw new Error('Las contraseñas no coinciden.');
 
     const app = createContext({ db }, repo);

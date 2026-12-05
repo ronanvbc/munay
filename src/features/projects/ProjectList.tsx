@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { GroupData, Project } from '../../../shared/types';
 import { formatRelative } from '../../lib/format';
 import { href } from '../../lib/router';
@@ -11,9 +12,10 @@ export interface ListSection {
 
 /** Rows grouped by group (when several) and then by state, like an issue list. */
 export function ProjectList({ sections, showGroup }: { sections: ListSection[]; showGroup: boolean }) {
+  const { t } = useTranslation('projects');
   const { user } = useStore();
   const total = sections.reduce((n, s) => n + s.projects.length, 0);
-  if (!total) return <p className="empty">No hay proyectos que coincidan.</p>;
+  if (!total) return <p className="empty">{t(($) => $.list.noMatches)}</p>;
 
   return (
     <div className="list">
@@ -52,7 +54,7 @@ export function ProjectList({ sections, showGroup }: { sections: ListSection[]; 
                           ))}
                         </span>
                         {p.activities.length > 0 && (
-                          <span className="list-progress" title="Actividades completadas">
+                          <span className="list-progress" title={t(($) => $.activitiesDone)}>
                             {done}/{p.activities.length}
                           </span>
                         )}

@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import type { ErrorCode } from '../../shared/errors';
 
 const KEY_LENGTH = 64;
 
@@ -20,9 +21,15 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return key.length === expected.length && timingSafeEqual(key, expected);
 }
 
-export function passwordProblem(password: unknown): string | null {
-  if (typeof password !== 'string' || password.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
-  if (password.length > 200) return 'La contraseña es demasiado larga.';
+/** Qué le falta a una contraseña: el código para la web y el texto para la terminal y la API. */
+export interface PasswordProblem {
+  code: Extract<ErrorCode, `password.${string}`>;
+  message: string;
+}
+
+export function passwordProblem(password: unknown): PasswordProblem | null {
+  if (typeof password !== 'string' || password.length < 8) return { code: 'password.tooShort', message: 'La contraseña debe tener al menos 8 caracteres.' };
+  if (password.length > 200) return { code: 'password.tooLong', message: 'La contraseña es demasiado larga.' };
   return null;
 }
 

@@ -1,0 +1,55 @@
+{
+  "page": {
+    "summary_one": "{{total}} in {{count}} group",
+    "summary_other": "{{total}} in {{count}} groups",
+    "newProject": "New project",
+    "saveView": "Save view",
+    "saveViewHint": "Save filters and layout as a view",
+    "emptyTitle": "No projects yet",
+    "emptyBody": "Create the first one with “New project” or press <kbd>C</kbd>."
+  },
+  "list": {
+    "noMatches": "No projects match."
+  },
+  "board": {
+    "label": "Project board",
+    "newIn": "New project in “{{state}}”",
+    "newInPlaceholder": "New in “{{state}}”",
+    "newInName": "Name of the new project in “{{state}}”",
+    "stateMissing": "This group does not have this state",
+    "noMatches": "No matches",
+    "dropHere": "Drag projects here",
+    "group": "Group: {{group}}",
+    "issues_one": "{{count}} issue",
+    "issues_other": "{{count}} issues",
+    "openOf": "{{open}} open of {{total}}",
+    "issuesHint": "Issues",
+    "comments": "Comments",
+    "overdue": "Was due {{date}}",
+    "target": "Target date: {{date}}",
+    "updated": "Last updated",
+    "progress": "{{percent}}% complete ({{done}} of {{total}})"
+  },
+  "activitiesDone": "Completed activities",
+  "newProject": {
+    "title": "New project",
+    "noGroup": "You don't belong to any group yet. Ask an administrator to add you to one.",
+    "group": "Group",
+    "name": "Project name",
+    "description": "Project description",
+    "descriptionPlaceholder": "Goal, scope, links… Paste or drop images here.",
+    "templateCreates": "The “{{template}}” template also creates:",
+    "activities_one": "{{count}} activity",
+    "activities_other": "{{count}} activities",
+    "issues_one": "{{count}} issue",
+    "issues_other": "{{count}} issues",
+    "sections_one": "{{count}} section",
+    "sections_other": "{{count}} sections",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "datesInvalid": "The end cannot be before the start",
+    "hint": "Only the lead, the members, you and the administrators will see it · Ctrl + Enter to create",
+    "uploading": "Uploading images…",
+    "create": "Create project"
+  }
+}

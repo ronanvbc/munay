@@ -1,11 +1,25 @@
+import { ERROR_CODES, type ErrorCode, type ErrorParams } from '../../shared/errors';
+import { errorText } from './i18n';
+
+/** Error de la API: `code` se traduce al idioma de la persona; `message` es el texto del servidor. */
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: ErrorCode,
+    public params?: ErrorParams,
   ) {
     super(message);
   }
 }
+
+interface ErrorBody {
+  error?: string;
+  code?: string;
+  params?: ErrorParams;
+}
+
+const isErrorCode = (code: unknown): code is ErrorCode => typeof code === 'string' && (ERROR_CODES as readonly string[]).includes(code);
 
 let onUnauthorized: () => void = () => undefined;
 
@@ -29,7 +43,8 @@ async function request<T>(method: string, path: string, body?: unknown, headers:
   const data = (res.headers.get('content-type') ?? '').includes('json') ? await res.json() : null;
   if (!res.ok) {
     if (res.status === 401 && path !== '/api/login') onUnauthorized();
-    throw new ApiError(res.status, (data as { error?: string } | null)?.error ?? `Error ${res.status}`);
+    const body = (data ?? {}) as ErrorBody;
+    throw new ApiError(res.status, body.error ?? `Error ${res.status}`, isErrorCode(body.code) ? body.code : undefined, body.params);
   }
   return data as T;
 }
@@ -42,4 +57,8 @@ export const api = {
   del: <T>(path: string) => request<T>('DELETE', path),
 };
 
-export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** Texto para mostrar: los errores con código, en el idioma actual; los demás, tal como llegan. */
+export function errorMessage(e: unknown): string {
+  if (e instanceof ApiError && e.code) return errorText(e.code, e.params);
+  return e instanceof Error ? e.message : String(e);
+}

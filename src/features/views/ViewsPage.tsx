@@ -1,5 +1,5 @@
 import { Columns3, Layers, List, Plus, Trash2 } from 'lucide-react';
-import { describeFilters } from '../../../shared/filters';
+import { describeFilters } from '../../lib/filterText';
 import { EmptyState } from '../../components/ui';
 import { href, navigate } from '../../lib/router';
 import { useStore } from '../../lib/store';
@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/PageHeader';
 /** Tus vistas guardadas: qué filtran, dónde y cómo se muestran. */
 export function ViewsPage() {
   const { data, saveViews } = useStore();
-  const userName = (id: string) => data.users.find((u) => u.id === id)?.name ?? 'Alguien';
+  const userName = (id: string) => data.users.find((u) => u.id === id)?.name;
 
   return (
     <div className="page">
@@ -28,7 +28,7 @@ export function ViewsPage() {
           <div className="list">
             {data.views.map((v) => {
               const group = v.filters.groupId ? data.groups.find((g) => g.id === v.filters.groupId) : undefined;
-              const summary = describeFilters(v.filters, { userName }) || 'Sin filtros';
+              const summary = describeFilters(v.filters, userName);
               return (
                 <div key={v.id} className="list-row view-row">
                   <a className="view-row-main" href={href({ page: 'vista', viewId: v.id })}>

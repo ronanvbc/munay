@@ -1,6 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { PRIORITY_LABEL } from '../../shared/logic';
+import { useTranslation } from 'react-i18next';
 import type { Label, Priority, User } from '../../shared/types';
 import { colorFor, fold, initials } from '../lib/format';
 
@@ -31,7 +31,8 @@ export function AvatarStack({ users, max = 4 }: { users: User[]; max?: number })
 
 /** Signal-bar style priority glyph. */
 export function PriorityIcon({ priority, size = 14 }: { priority: Priority; size?: number }) {
-  const title = PRIORITY_LABEL[priority];
+  const { t } = useTranslation();
+  const title = t(($) => $.priority[priority]);
   if (priority === 'urgente') {
     return (
       <svg width={size} height={size} viewBox="0 0 16 16" className="prio prio-urgente" role="img" aria-label={title}>
@@ -146,7 +147,8 @@ interface PickerProps {
 }
 
 /** Selector de propiedad: un botón que abre una lista con búsqueda. */
-export function Picker({ label, options, value, onChange, trigger, multiple, className, placeholder = 'Buscar…', restoreFocus = true }: PickerProps) {
+export function Picker({ label, options, value, onChange, trigger, multiple, className, placeholder, restoreFocus = true }: PickerProps) {
+  const { t } = useTranslation('components');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -188,8 +190,8 @@ export function Picker({ label, options, value, onChange, trigger, multiple, cla
             className="popover-search"
             autoFocus
             value={query}
-            placeholder={placeholder}
-            aria-label={`${label}: buscar`}
+            placeholder={placeholder ?? t(($) => $.picker.search)}
+            aria-label={t(($) => $.picker.searchLabel, { label })}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
@@ -224,7 +226,7 @@ export function Picker({ label, options, value, onChange, trigger, multiple, cla
                 </button>
               </li>
             ))}
-            {shown.length === 0 && <li className="popover-empty">Sin resultados</li>}
+            {shown.length === 0 && <li className="popover-empty">{t(($) => $.picker.noResults)}</li>}
           </ul>
         </Popover>
       )}

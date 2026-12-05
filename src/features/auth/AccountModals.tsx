@@ -1,43 +1,48 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import type esAuth from '../../locales/es/auth.json';
 import { api, errorMessage } from '../../lib/api';
 import { useStore } from '../../lib/store';
 import { Modal } from '../../components/Modal';
 import { PasswordInput } from '../../components/PasswordInput';
 
-const SHORTCUTS: [string, string][] = [
-  ['Ctrl K  ·  /', 'Buscar o ejecutar un comando'],
-  ['I', 'Nuevo issue'],
-  ['C', 'Nuevo proyecto'],
-  ['G  luego  I', 'Ir a Inbox'],
-  ['G  luego  M', 'Ir a Mis tareas'],
-  ['G  luego  P', 'Ir a Proyectos'],
-  ['G  luego  V', 'Ir a Vistas'],
-  ['G  luego  E', 'Ir a Miembros (equipo)'],
-  ['?', 'Mostrar esta ayuda'],
-  ['Ctrl Enter', 'Enviar comentario'],
-  ['@', 'Mencionar a alguien en un comentario'],
-  ['Esc', 'Cerrar ventana o cancelar edición'],
+type ShortcutText = keyof (typeof esAuth)['shortcuts']['items'];
+
+/**
+ * Atajos de teclado. Las teclas son las mismas en cualquier idioma (están impresas en el teclado);
+ * `then` = una tecla después de otra, `or` = cualquiera de ellas.
+ */
+const SHORTCUTS: { keys: string[]; join?: 'then' | 'or'; text: ShortcutText }[] = [
+  { keys: ['Ctrl K', '/'], join: 'or', text: 'search' },
+  { keys: ['I'], text: 'newIssue' },
+  { keys: ['C'], text: 'newProject' },
+  { keys: ['G', 'I'], join: 'then', text: 'goInbox' },
+  { keys: ['G', 'M'], join: 'then', text: 'goMyTasks' },
+  { keys: ['G', 'P'], join: 'then', text: 'goProjects' },
+  { keys: ['G', 'V'], join: 'then', text: 'goViews' },
+  { keys: ['G', 'E'], join: 'then', text: 'goMembers' },
+  { keys: ['?'], text: 'help' },
+  { keys: ['Ctrl Enter'], text: 'sendComment' },
+  { keys: ['@'], text: 'mention' },
+  { keys: ['Esc'], text: 'escape' },
 ];
 
 export function ShortcutsModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation('auth');
   return (
-    <Modal title="Atajos de teclado" onClose={onClose}>
+    <Modal title={t(($) => $.shortcuts.title)} onClose={onClose}>
       <dl className="shortcuts">
-        {SHORTCUTS.map(([keys, what]) => (
-          <div key={keys} className="shortcut">
+        {SHORTCUTS.map(({ keys, join, text }) => (
+          <div key={text} className="shortcut">
             <dt>
-              {keys.split('  ').map((k) =>
-                k === 'luego' || k === '·' ? (
-                  <span key={k} className="muted">
-                    {' '}
-                    {k}{' '}
-                  </span>
-                ) : (
-                  <kbd key={k}>{k}</kbd>
-                ),
-              )}
+              {keys.map((key, i) => (
+                <span key={key}>
+                  {i > 0 && join && <span className="muted"> {join === 'then' ? t(($) => $.shortcuts.then) : t(($) => $.shortcuts.or)} </span>}
+                  <kbd>{key}</kbd>
+                </span>
+              ))}
             </dt>
-            <dd>{what}</dd>
+            <dd>{t(($) => $.shortcuts.items[text])}</dd>
           </div>
         ))}
       </dl>
@@ -46,55 +51,62 @@ export function ShortcutsModal({ onClose }: { onClose: () => void }) {
 }
 
 export function ProfileModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation('auth');
+  const { t: tc } = useTranslation();
   const { me, reload } = useStore();
   const [name, setName] = useState(me.name);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    setDone(null);
+    setDone(false);
     try {
       await api.patch('/api/me', { ...(name.trim() !== me.name ? { name } : {}), ...(next ? { currentPassword: current, newPassword: next } : {}) });
       await reload();
       setCurrent('');
       setNext('');
-      setDone('Cambios guardados.');
+      setDone(true);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(err);
     }
   };
 
   return (
-    <Modal title="Mi perfil" onClose={onClose}>
+    <Modal title={t(($) => $.profile.title)} onClose={onClose}>
       <form className="form" onSubmit={submit}>
         <label className="field">
-          <span>Nombre visible</span>
+          <span>{t(($) => $.profile.displayName)}</span>
           <input data-autofocus value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <p className="muted">Usuario: @{me.username}. Otros pueden mencionarte con ese nombre.</p>
+        <p className="muted">{t(($) => $.profile.usernameNote, { username: me.username })}</p>
         <fieldset className="field">
-          <legend>Cambiar contraseña</legend>
-          <PasswordInput placeholder="Contraseña actual" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+          <legend>{t(($) => $.profile.changePassword)}</legend>
           <PasswordInput
-            placeholder="Nueva contraseña (mín. 8)"
+            placeholder={t(($) => $.profile.currentPassword)}
+            autoComplete="current-password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+          />
+          <PasswordInput
+            placeholder={t(($) => $.profile.newPassword)}
             autoComplete="new-password"
             minLength={8}
             value={next}
             onChange={(e) => setNext(e.target.value)}
           />
         </fieldset>
-        {error && <p className="error">{error}</p>}
-        {done && <p className="success">{done}</p>}
+        {error !== null && <p className="error">{errorMessage(error)}</p>}
+        {done && <p className="success">{t(($) => $.profile.saved)}</p>}
         <div className="form-actions">
           <button type="button" className="btn" onClick={onClose}>
-            Cerrar
+            {tc(($) => $.actions.close)}
           </button>
           <button type="submit" className="btn btn-primary">
-            Guardar
+            {tc(($) => $.actions.save)}
           </button>
         </div>
       </form>

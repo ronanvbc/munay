@@ -1,3 +1,6 @@
+import type { Language } from './languages';
+import type { NotificationMessage } from './notify';
+
 export type Id = string;
 
 export type Priority = 'ninguna' | 'baja' | 'media' | 'alta' | 'urgente';
@@ -164,6 +167,8 @@ export interface User {
   lastSeenAt?: number | null;
   /** Tiene Munay abierto ahora mismo. */
   online?: boolean;
+  /** Idioma de la interfaz que eligió, o null si aún no eligió (se usa el del navegador). */
+  language?: Language | null;
 }
 
 interface Group {
@@ -186,7 +191,10 @@ export interface Notification {
   groupId: Id;
   projectId: Id | null;
   kind: NotificationKind;
-  text: string;
+  /** Qué pasó, para redactarlo en el idioma de quien lo lee (avisos desde la V009). */
+  message: NotificationMessage | null;
+  /** Texto ya redactado (en español) de los avisos anteriores; null en los nuevos. */
+  text: string | null;
   actorName: string | null;
   createdAt: number;
   readAt: number | null;

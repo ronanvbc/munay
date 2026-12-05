@@ -75,7 +75,7 @@ cuenta de administrador; desde «Administración» se crean los grupos y las per
 ## Cómo está hecho
 
 React 19 + TypeScript en el navegador, Node.js en el servidor y SQL Server con todo el acceso a datos
-en procedimientos almacenados. Solo 4 dependencias en producción y 220+ pruebas automáticas.
+en procedimientos almacenados. Solo 6 dependencias en producción y 240+ pruebas automáticas.
 
 | Documento | Contenido |
 |---|---|

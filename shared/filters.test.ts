@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTERS, activeFilters, clearFilter, describeFilters, isFiltered, matchesProject, normalizeFilters } from './filters';
+import { EMPTY_FILTERS, activeFilters, clearFilter, isFiltered, matchesProject, normalizeFilters } from './filters';
 import type { GroupData, Project, ViewFilters } from './types';
 
 function project(patch: Partial<Project> = {}): Project {
@@ -30,7 +30,6 @@ const group = {
 } as unknown as GroupData;
 
 const base: ViewFilters = { ...EMPTY_FILTERS, groupId: 'g1' };
-const ctx = { userName: (id: string) => (id === 'u2' ? 'Beto' : 'Alguien') };
 
 describe('matchesProject', () => {
   it('sin filtros deja pasar todo', () => {
@@ -74,15 +73,17 @@ describe('normalizeFilters', () => {
 });
 
 describe('chips de filtros activos', () => {
-  it('describe cada filtro con su valor legible', () => {
+  it('describe cada filtro activo con datos, sin texto (la web lo redacta en cada idioma)', () => {
     const f: ViewFilters = { ...base, assignee: 'u2', priority: 'alta', label: 'Bug', text: 'login' };
-    expect(activeFilters(f, ctx)).toEqual([
-      { key: 'assignee', label: 'Responsable', value: 'Beto' },
-      { key: 'priority', label: 'Prioridad', value: 'Alta' },
-      { key: 'label', label: 'Etiqueta', value: 'Bug' },
-      { key: 'text', label: 'Texto', value: '«login»' },
+    expect(activeFilters(f)).toEqual([
+      { key: 'assignee', value: { kind: 'user', userId: 'u2' } },
+      { key: 'priority', value: { kind: 'priority', priority: 'alta' } },
+      { key: 'label', value: { kind: 'label', name: 'Bug' } },
+      { key: 'text', value: { kind: 'text', text: 'login' } },
     ]);
-    expect(describeFilters(f, ctx)).toBe('Responsable: Beto · Prioridad: Alta · Etiqueta: Bug · Texto: «login»');
+    expect(activeFilters({ ...base, assignee: 'yo' })).toEqual([{ key: 'assignee', value: { kind: 'mine' } }]);
+    expect(activeFilters({ ...base, assignee: 'sin' })).toEqual([{ key: 'assignee', value: { kind: 'unassigned' } }]);
+    expect(activeFilters(base)).toEqual([]);
   });
 
   it('quitar un filtro no toca los demás', () => {

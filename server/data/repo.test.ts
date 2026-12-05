@@ -24,7 +24,7 @@ describe('scripts de base de datos', () => {
 
   it('las versionadas van primero y en orden; las repetibles después', () => {
     const scripts = readScripts();
-    expect(scripts.filter((s) => s.kind === 'versioned').map((s) => s.key)).toEqual(['V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007']);
+    expect(scripts.filter((s) => s.kind === 'versioned').map((s) => s.key)).toEqual(['V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008', 'V009']);
     expect(scripts.filter((s) => s.kind === 'repeatable').map((s) => s.file)).toEqual([
       'programmable/10_vistas.sql',
       'programmable/20_usuarios.sql',
@@ -142,6 +142,17 @@ describe.skipIf(!dbConfig)('repositorio sobre SQL Server', () => {
     expect(await repo.sessionCount('u1')).toBe(1);
     expect(await repo.notifications('u1', 10)).toHaveLength(0);
     expect((await repo.notifications('u2', 10)).map((n) => n.id)).toEqual(['n0', 'n1', 'n2']);
+  });
+
+  it('avisos: los nuevos guardan qué pasó (para traducirlo) y los antiguos conservan su texto', async () => {
+    const base = { groupId: 'g', projectId: null, kind: 'asignacion' as const, actorName: 'Ana', now: 500 * DAY };
+    await repo.insertNotification({ ...base, id: 'nuevo', userId: 'u1', message: { code: 'projectAssigned', who: 'Ana', project: 'Web' } });
+    await repo.insertNotification({ ...base, id: 'antiguo', userId: 'u1', text: 'Ana te asignó el proyecto «Web»', now: base.now - 1 });
+    const [nuevo, antiguo] = await repo.notifications('u1', 10);
+    expect(nuevo).toMatchObject({ id: 'nuevo', text: null, message: { code: 'projectAssigned', who: 'Ana', project: 'Web' } });
+    expect(antiguo).toMatchObject({ id: 'antiguo', text: 'Ana te asignó el proyecto «Web»', message: null });
+    // Un aviso sin nada que mostrar no se puede guardar.
+    await expect(repo.insertNotification({ ...base, id: 'vacio', userId: 'u1' })).rejects.toThrow(/ck_notifications_content/);
   });
 
   it('withGroup ejecuta en fila el trabajo de un mismo grupo', async () => {

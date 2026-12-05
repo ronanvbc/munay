@@ -249,7 +249,7 @@ describe('notifications', () => {
     let before = t.ws;
     let action: Action = { type: 'project/update', projectId: 'p', patch: { assigneeId: 'beto' } };
     expect(notificationsFor(before, t.run(action), action, ana, audience)).toEqual([
-      { userId: 'beto', projectId: 'p', kind: 'asignacion', text: 'Ana te asignó el proyecto «Web»' },
+      { userId: 'beto', projectId: 'p', kind: 'asignacion', message: { code: 'projectAssigned', who: 'Ana', project: 'Web' } },
     ]);
     before = t.ws;
     action = { type: 'comment/add', projectId: 'p', id: 'c', issueId: null, body: '@beto @ana', mentions: ['beto', 'ana', 'intruso'] };

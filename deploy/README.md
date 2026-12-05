@@ -10,7 +10,7 @@ actualizar basta con otro comando: la base de datos se pone al día sola (*schem
 |---|---|---|
 | SQL Server 2025 **Express** | La base de datos | Gratis también en producción. Escucha **solo en 127.0.0.1**: el puerto 1433 nunca queda expuesto. Memoria limitada a un tercio de la RAM (entre 2 y 3 GB). Intercalación `Modern_Spanish_CI_AS`, la habitual de un SQL Server en español: ordena y compara acentos y ñ igual |
 | Logins de mínimo privilegio | Que un fallo en la app no dé acceso libre a los datos | `munay_app` solo ejecuta procedimientos · `munay_migrator` solo cambia el esquema · `munay_backup` solo hace copias. Contraseñas aleatorias de 32 caracteres generadas en el servidor |
-| Node.js 24 (NodeSource) | Ejecutar munay | Solo las 4 dependencias de producción; el código se compila en tu equipo |
+| Node.js 24 (NodeSource) | Ejecutar munay | Solo las 6 dependencias de producción; el código se compila en tu equipo |
 | Servicio `munay` (systemd) | Arranca con el servidor y se reinicia si falla | Usuario sin privilegios, sistema de archivos de solo lectura y memoria acotada (`systemd-analyze security munay`) |
 | **Caddy** | HTTPS, HTTP/2 y HTTP/3 | Certificado de Let's Encrypt **para la IP** (dura 6 días y se renueva solo). Con HTTP/2 desaparece el límite de 6 conexiones que congelaba munay con muchas pestañas |
 | Firewall `ufw` | Cerrar todo lo demás | Solo SSH, 80 y 443 |

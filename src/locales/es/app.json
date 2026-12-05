@@ -1,0 +1,60 @@
+{
+  "nav": {
+    "label": "Navegación",
+    "personal": "Personal",
+    "inbox": "Inbox",
+    "myTasks": "Mis tareas",
+    "projects": "Proyectos",
+    "views": "Vistas",
+    "members": "Miembros",
+    "admin": "Administración",
+    "tasks": "Tareas"
+  },
+  "sections": {
+    "workspace": "Espacio de trabajo",
+    "yourViews": "Tus vistas",
+    "allGroups": "Todos los grupos",
+    "yourGroups": "Tus grupos",
+    "noGroups": "Aún no perteneces a ningún grupo. Pide a un administrador que te añada."
+  },
+  "toolbar": {
+    "search": "Buscar",
+    "searchHint": "Buscar (Ctrl K)",
+    "newProject": "Nuevo proyecto",
+    "newProjectHint": "Nuevo proyecto (C)"
+  },
+  "live": {
+    "on": "En vivo",
+    "off": "Sin conexión",
+    "onHint": "Recibiendo cambios en tiempo real",
+    "offHint": "Reconectando…"
+  },
+  "footer": {
+    "shortcuts": "Atajos",
+    "shortcutsHint": "Atajos de teclado (?)"
+  },
+  "userMenu": {
+    "handle": "@{{username}}",
+    "handleAdmin": "@{{username}} · administrador",
+    "profile": "Mi perfil",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema oscuro",
+    "shortcuts": "Atajos de teclado",
+    "logout": "Cerrar sesión"
+  },
+  "status": {
+    "saving": "Guardando…",
+    "offline": "Sin conexión · reintentando…",
+    "closeNotice": "Cerrar aviso"
+  },
+  "title": {
+    "inboxUnread": "Inbox ({{unread}})",
+    "noAccess": "Sin acceso",
+    "group": "Grupo",
+    "project": "Proyecto",
+    "view": "Vista",
+    "issue": "Tarea",
+    "login": "Iniciar sesión",
+    "setup": "Configuración inicial"
+  }
+}

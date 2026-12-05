@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { User } from '../../shared/types';
 import { api, setUnauthorizedHandler } from '../lib/api';
 import { ProfileModal, ShortcutsModal } from '../features/auth/AccountModals';
@@ -15,6 +16,8 @@ import { InboxPage } from '../features/inbox/InboxPage';
 import { IssuePage } from '../features/issues/IssuePage';
 import { MyTasksPage } from '../features/issues/MyTasksPage';
 import { ProjectPage } from '../features/projects/ProjectPage';
+import { currentLanguage } from '../lib/i18n';
+import { adoptAccountLanguage } from '../lib/language';
 import { readPref, writePref } from '../lib/prefs';
 import { ViewPage } from '../features/views/ViewPage';
 import { GroupIssuesPage } from '../features/groups/GroupIssuesPage';
@@ -24,32 +27,38 @@ import { ViewsPage } from '../features/views/ViewsPage';
 import { NoAccessPage } from '../features/access/NoAccessPage';
 import { navigate, useRoute } from '../lib/router';
 import { StoreProvider, useStore } from '../lib/store';
-import { AUTH_TITLES, pageTitle, useDocumentTitle } from './title';
+import { authTitle, pageTitle, useDocumentTitle } from './title';
 
 type Session = { state: 'loading' } | { state: 'setup' } | { state: 'login' } | { state: 'in'; user: User };
 
 export function AuthGate() {
+  // Este componente envuelve toda la web: al cambiar de idioma se vuelve a pintar y con él todo lo de dentro.
+  const { t } = useTranslation(['app', 'common']);
   const [session, setSession] = useState<Session>({ state: 'loading' });
   const loggedOut = useCallback(() => setSession({ state: 'login' }), []);
+  const loggedIn = useCallback((user: User) => {
+    adoptAccountLanguage(user);
+    setSession({ state: 'in', user });
+  }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(loggedOut);
     api
       .get<{ user: User | null; needsSetup: boolean }>('/api/session')
-      .then((s) => setSession(s.needsSetup ? { state: 'setup' } : s.user ? { state: 'in', user: s.user } : { state: 'login' }))
+      .then((s) => (s.needsSetup ? setSession({ state: 'setup' }) : s.user ? loggedIn(s.user) : setSession({ state: 'login' })))
       .catch(() => setSession({ state: 'login' }));
-  }, [loggedOut]);
+  }, [loggedOut, loggedIn]);
 
   // Dentro de la app el título lo pone <App> según la página; aquí solo las pantallas sin sesión.
-  useDocumentTitle(session.state === 'in' ? document.title : AUTH_TITLES[session.state]);
+  useDocumentTitle(session.state === 'in' ? document.title : authTitle(session.state, currentLanguage()));
 
   switch (session.state) {
     case 'loading':
-      return <div className="splash">Cargando Munay…</div>;
+      return <div className="splash">{t(($) => $.common.loading)}</div>;
     case 'setup':
-      return <SetupScreen onDone={(user) => setSession({ state: 'in', user })} />;
+      return <SetupScreen onDone={loggedIn} />;
     case 'login':
-      return <LoginScreen onDone={(user) => setSession({ state: 'in', user })} />;
+      return <LoginScreen onDone={loggedIn} />;
     case 'in':
       return (
         <StoreProvider key={session.user.id} onLoggedOut={loggedOut}>
@@ -86,6 +95,7 @@ function useTheme() {
 }
 
 function App() {
+  const { t } = useTranslation(['app', 'common']);
   const { data, error, setError, saving, offline } = useStore();
   const route = useRoute(data);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -96,7 +106,7 @@ function App() {
   const issueGroup = data.groups.find((g) => g.id === currentGroup) ?? data.groups[0];
 
   // Pestaña del navegador: dónde estás y cuántas notificaciones sin leer tienes.
-  useDocumentTitle(pageTitle(route, data));
+  useDocumentTitle(pageTitle(route, data, currentLanguage()));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -175,18 +185,18 @@ function App() {
 
       {saving && (
         <div className="saving" role="status">
-          Guardando…
+          {t(($) => $.status.saving)}
         </div>
       )}
       {offline && (
         <div className="saving saving-offline" role="status">
-          Sin conexión · reintentando…
+          {t(($) => $.status.offline)}
         </div>
       )}
       {error && (
         <div className="toast" role="alert">
           <span>{error}</span>
-          <button type="button" className="icon-btn icon-btn-sm" aria-label="Cerrar aviso" onClick={() => setError(null)}>
+          <button type="button" className="icon-btn icon-btn-sm" aria-label={t(($) => $.status.closeNotice)} onClick={() => setError(null)}>
             <X size={14} />
           </button>
         </div>

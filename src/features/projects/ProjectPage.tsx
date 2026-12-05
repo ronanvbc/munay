@@ -232,7 +232,7 @@ function ProjectContent({ group, project, urlTab }: { group: GroupData; project:
               {canManage ? (
                 <AssigneePicker
                   group={group}
-                  label="Lead"
+                  kind="lead"
                   value={project.assigneeId}
                   onChange={(assigneeId) => dispatch({ type: 'project/update', projectId: project.id, patch: { assigneeId } })}
                 />

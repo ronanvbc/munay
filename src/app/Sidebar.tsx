@@ -19,9 +19,13 @@ import {
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { originOf, type Origin } from './theme';
 import type { GroupData } from '../../shared/types';
 import { GroupBadge } from '../components/GroupBadge';
+import { LanguageSelect } from '../components/LanguageSelect';
+import { errorMessage } from '../lib/api';
+import { chooseLanguage } from '../lib/language';
 import { readPref, writePref } from '../lib/prefs';
 import { can } from '../../shared/permissions';
 import { href, type Route } from '../lib/router';
@@ -39,6 +43,7 @@ interface Props {
 }
 
 export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, onShortcuts, onProfile }: Props) {
+  const { t } = useTranslation('app');
   const { data, me, logout, live } = useStore();
   const unread = data.notifications.filter((n) => !n.readAt).length;
   const myOpen = data.groups.reduce(
@@ -58,35 +63,41 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
   const admin = can(me, 'admin.console');
 
   return (
-    <aside className="sidebar" aria-label="Navegación">
+    <aside className="sidebar" aria-label={t(($) => $.nav.label)}>
       <div className="sb-top">
         <UserMenu theme={theme} onToggleTheme={onToggleTheme} onShortcuts={onShortcuts} onProfile={onProfile} onLogout={() => void logout()} />
-        <button type="button" className="icon-btn" title="Buscar (Ctrl K)" aria-label="Buscar" onClick={onSearch}>
+        <button type="button" className="icon-btn" title={t(($) => $.toolbar.searchHint)} aria-label={t(($) => $.toolbar.search)} onClick={onSearch}>
           <Search size={16} />
         </button>
-        <button type="button" className="icon-btn sb-new" title="Nuevo proyecto (C)" aria-label="Nuevo proyecto" onClick={onNewProject}>
+        <button
+          type="button"
+          className="icon-btn sb-new"
+          title={t(($) => $.toolbar.newProjectHint)}
+          aria-label={t(($) => $.toolbar.newProject)}
+          onClick={onNewProject}
+        >
           <SquarePen size={15} />
         </button>
       </div>
 
-      <nav className="sb-nav" aria-label="Personal">
-        <NavItem to={{ page: 'inbox' }} active={route.page === 'inbox'} icon={<Inbox size={16} />} label="Inbox" badge={unread || undefined} />
+      <nav className="sb-nav" aria-label={t(($) => $.nav.personal)}>
+        <NavItem to={{ page: 'inbox' }} active={route.page === 'inbox'} icon={<Inbox size={16} />} label={t(($) => $.nav.inbox)} badge={unread || undefined} />
         <NavItem
           to={{ page: 'mis-tareas' }}
           active={route.page === 'mis-tareas'}
           icon={<Target size={16} />}
-          label="Mis tareas"
+          label={t(($) => $.nav.myTasks)}
           badge={myOpen || undefined}
           quiet
         />
       </nav>
 
-      <Section id="workspace" title="Espacio de trabajo">
+      <Section id="workspace" title={t(($) => $.sections.workspace)}>
         <NavItem
           to={{ page: 'proyectos' }}
           active={route.page === 'proyectos'}
           icon={<FolderKanban size={16} />}
-          label="Proyectos"
+          label={t(($) => $.nav.projects)}
           badge={totalProjects || undefined}
           quiet
         />
@@ -94,16 +105,16 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
           to={{ page: 'vistas' }}
           active={route.page === 'vistas'}
           icon={<Layers size={16} />}
-          label="Vistas"
+          label={t(($) => $.nav.views)}
           badge={data.views.length || undefined}
           quiet
         />
-        <NavItem to={{ page: 'miembros' }} active={route.page === 'miembros'} icon={<Users size={16} />} label="Miembros" />
-        {admin && <NavItem to={{ page: 'admin' }} active={route.page === 'admin'} icon={<ShieldCheck size={16} />} label="Administración" />}
+        <NavItem to={{ page: 'miembros' }} active={route.page === 'miembros'} icon={<Users size={16} />} label={t(($) => $.nav.members)} />
+        {admin && <NavItem to={{ page: 'admin' }} active={route.page === 'admin'} icon={<ShieldCheck size={16} />} label={t(($) => $.nav.admin)} />}
       </Section>
 
       {data.views.length > 0 && (
-        <Section id="favoritos" title="Tus vistas">
+        <Section id="favoritos" title={t(($) => $.sections.yourViews)}>
           {data.views.map((v) => (
             <NavItem
               key={v.id}
@@ -116,19 +127,19 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
         </Section>
       )}
 
-      <Section id="grupos" title={admin ? 'Todos los grupos' : 'Tus grupos'}>
-        {data.groups.length === 0 && <p className="sb-hint">Aún no perteneces a ningún grupo. Pide a un administrador que te añada.</p>}
+      <Section id="grupos" title={admin ? t(($) => $.sections.allGroups) : t(($) => $.sections.yourGroups)}>
+        {data.groups.length === 0 && <p className="sb-hint">{t(($) => $.sections.noGroups)}</p>}
         {data.groups.map((g) => (
           <GroupNav key={g.id} group={g} route={route} active={activeGroup === g.id} single={data.groups.length === 1} />
         ))}
       </Section>
 
       <div className="sb-footer">
-        <span className={`live${live ? ' live-on' : ''}`} title={live ? 'Recibiendo cambios en tiempo real' : 'Reconectando…'}>
-          {live ? 'En vivo' : 'Sin conexión'}
+        <span className={`live${live ? ' live-on' : ''}`} title={live ? t(($) => $.live.onHint) : t(($) => $.live.offHint)}>
+          {live ? t(($) => $.live.on) : t(($) => $.live.off)}
         </span>
-        <button type="button" className="sb-help" onClick={onShortcuts} title="Atajos de teclado (?)">
-          <Keyboard size={14} /> Atajos
+        <button type="button" className="sb-help" onClick={onShortcuts} title={t(($) => $.footer.shortcutsHint)}>
+          <Keyboard size={14} /> {t(($) => $.footer.shortcuts)}
         </button>
       </div>
     </aside>
@@ -137,6 +148,7 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
 
 /** Un grupo desplegable con sus secciones, como los equipos de la barra lateral. */
 function GroupNav({ group, route, active, single }: { group: GroupData; route: Route; active: boolean; single: boolean }) {
+  const { t } = useTranslation('app');
   const [open, setOpen] = usePersistentToggle(`munay-sb-group-${group.id}`, single || active);
   const expanded = open || active;
   const openIssues = group.workspace.projects.reduce((n, p) => n + p.issues.filter((i) => i.status !== 'cerrado').length, 0);
@@ -156,7 +168,7 @@ function GroupNav({ group, route, active, single }: { group: GroupData; route: R
             to={{ page: 'grupo', groupId: group.id }}
             active={onBoard}
             icon={<FolderKanban size={15} />}
-            label="Proyectos"
+            label={t(($) => $.nav.projects)}
             badge={group.workspace.projects.length || undefined}
             quiet
           />
@@ -164,7 +176,7 @@ function GroupNav({ group, route, active, single }: { group: GroupData; route: R
             to={{ page: 'grupo-tareas', groupId: group.id }}
             active={route.page === 'grupo-tareas' && active}
             icon={<CircleDot size={15} />}
-            label="Tareas"
+            label={t(($) => $.nav.tasks)}
             badge={openIssues || undefined}
             quiet
           />
@@ -219,9 +231,11 @@ function UserMenu({
   onProfile: () => void;
   onLogout: () => void;
 }) {
-  const { me } = useStore();
+  const { t } = useTranslation(['app', 'common']);
+  const { me, setError } = useStore();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const appName = t(($) => $.common.appName);
   const pick = (fn: () => void) => () => {
     setOpen(false);
     fn();
@@ -229,8 +243,8 @@ function UserMenu({
   return (
     <>
       <button ref={button} type="button" className="workspace-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="brand-mark">M</span>
-        <span className="workspace-name">Munay</span>
+        <span className="brand-mark">{appName.charAt(0)}</span>
+        <span className="workspace-name">{appName}</span>
         <ChevronDown size={12} className="muted" />
       </button>
       {open && (
@@ -241,13 +255,14 @@ function UserMenu({
               <div>
                 <strong>{me.name}</strong>
                 <div className="muted">
-                  @{me.username}
-                  {can(me, 'admin.console') && ' · administrador'}
+                  {can(me, 'admin.console')
+                    ? t(($) => $.userMenu.handleAdmin, { username: me.username })
+                    : t(($) => $.userMenu.handle, { username: me.username })}
                 </div>
               </div>
             </div>
             <button type="button" role="menuitem" className="popover-item" onClick={pick(onProfile)}>
-              <UserRound size={15} /> Mi perfil
+              <UserRound size={15} /> {t(($) => $.userMenu.profile)}
             </button>
             <button
               type="button"
@@ -260,13 +275,19 @@ function UserMenu({
                 onToggleTheme(origin);
               }}
             >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} Tema {theme === 'dark' ? 'claro' : 'oscuro'}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t(($) => $.userMenu.themeLight) : t(($) => $.userMenu.themeDark)}
             </button>
+            {/* El menú sigue abierto al cambiar de idioma: se ve al instante el resultado. */}
+            <LanguageSelect
+              className="menu-lang"
+              showLabel
+              onChange={(language) => chooseLanguage(language).catch((e: unknown) => setError(errorMessage(e)))}
+            />
             <button type="button" role="menuitem" className="popover-item" onClick={pick(onShortcuts)}>
-              <Keyboard size={15} /> Atajos de teclado
+              <Keyboard size={15} /> {t(($) => $.userMenu.shortcuts)}
             </button>
             <button type="button" role="menuitem" className="popover-item" onClick={pick(onLogout)}>
-              <LogOut size={15} /> Cerrar sesión
+              <LogOut size={15} /> {t(($) => $.userMenu.logout)}
             </button>
           </div>
         </Popover>

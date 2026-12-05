@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, CheckSquare, ChevronRight, CircleDot, LayoutPanelTop } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Id, Priority, Template } from '../../../shared/types';
 import { newId } from '../../lib/format';
 import { GroupBadge } from '../../components/GroupBadge';
@@ -16,6 +17,7 @@ import { Picker, TriggerText } from '../../components/ui';
  * si el grupo elegido no lo tiene, se usa su primer estado.
  */
 export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () => void; groupId?: Id; stateName?: string }) {
+  const { t } = useTranslation(['projects', 'common']);
   const { data, dispatch, me } = useStore();
   const [gid, setGid] = useState(groupId ?? data.groups[0]?.id ?? '');
   const group = data.groups.find((g) => g.id === gid);
@@ -89,7 +91,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
     <dialog
       ref={dialog}
       className="composer-dialog"
-      aria-label="Nuevo proyecto"
+      aria-label={t(($) => $.newProject.title)}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -98,7 +100,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
     >
       {!group ? (
         <div className="composer-form">
-          <p className="composer-body muted">No perteneces a ningún grupo todavía. Pide a un administrador que te añada a uno.</p>
+          <p className="composer-body muted">{t(($) => $.newProject.noGroup)}</p>
         </div>
       ) : (
         <form
@@ -110,7 +112,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
         >
           <header className="composer-head">
             <Picker
-              label="Grupo"
+              label={t(($) => $.newProject.group)}
               value={gid}
               onChange={(v) => switchGroup(v as Id)}
               options={data.groups.map((g) => ({ value: g.id, label: g.name, icon: <GroupBadge group={g} size={16} /> }))}
@@ -121,10 +123,10 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
               }
             />
             <ChevronRight size={14} className="muted" />
-            <span className="composer-crumb-current">Nuevo proyecto</span>
+            <span className="composer-crumb-current">{t(($) => $.newProject.title)}</span>
             <span className="composer-spacer" />
             <TemplatePicker group={group} kind="project" value={template?.id ?? null} onChange={applyTemplate} />
-            <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}>
+            <button type="button" className="icon-btn" aria-label={t(($) => $.common.actions.close)} onClick={onClose}>
               ×
             </button>
           </header>
@@ -134,8 +136,8 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
               ref={nameInput}
               className="composer-title"
               value={name}
-              placeholder="Nombre del proyecto"
-              aria-label="Nombre del proyecto"
+              placeholder={t(($) => $.newProject.name)}
+              aria-label={t(($) => $.newProject.name)}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) e.preventDefault();
@@ -147,18 +149,18 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
               onChange={setDescription}
               onUploadingChange={setUploading}
               groupId={group.id}
-              label="Descripción del proyecto"
-              placeholder="Objetivo, alcance, enlaces… Pega imágenes o arrástralas aquí."
+              label={t(($) => $.newProject.description)}
+              placeholder={t(($) => $.newProject.descriptionPlaceholder)}
               minRows={5}
             />
             {template && (template.activities.length > 0 || template.issues.length > 0 || template.sections.length > 0) && (
               <div className="template-preview">
-                <strong>La plantilla «{template.name}» también crea:</strong>
+                <strong>{t(($) => $.newProject.templateCreates, { template: template.name })}</strong>
                 <div className="template-preview-cols">
                   {template.activities.length > 0 && (
                     <div>
                       <span className="muted">
-                        <CheckSquare size={13} /> {template.activities.length} actividades
+                        <CheckSquare size={13} /> {t(($) => $.newProject.activities, { count: template.activities.length })}
                       </span>
                       <ul>
                         {template.activities.slice(0, 6).map((a) => (
@@ -170,7 +172,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
                   {template.issues.length > 0 && (
                     <div>
                       <span className="muted">
-                        <CircleDot size={13} /> {template.issues.length} issues
+                        <CircleDot size={13} /> {t(($) => $.newProject.issues, { count: template.issues.length })}
                       </span>
                       <ul>
                         {template.issues.slice(0, 6).map((i) => (
@@ -182,7 +184,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
                   {template.sections.length > 0 && (
                     <div>
                       <span className="muted">
-                        <LayoutPanelTop size={13} /> {template.sections.length} sección(es)
+                        <LayoutPanelTop size={13} /> {t(($) => $.newProject.sections, { count: template.sections.length })}
                       </span>
                       <ul>
                         {template.sections.map((s) => (
@@ -204,7 +206,7 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
               <PriorityPicker value={priority} onChange={setPriority} />
             </span>
             <span className="chip-trigger-wrap">
-              <AssigneePicker group={group} label="Lead" value={assigneeId} onChange={setAssigneeId} />
+              <AssigneePicker group={group} kind="lead" value={assigneeId} onChange={setAssigneeId} />
             </span>
             <span className="chip-trigger-wrap">
               <MembersPicker group={group} leadId={assigneeId} value={memberIds} onChange={setMemberIds} />
@@ -219,8 +221,8 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
                 type="date"
                 value={startDate}
                 max={targetDate || undefined}
-                aria-label="Fecha de inicio"
-                title="Fecha de inicio"
+                aria-label={t(($) => $.newProject.startDate)}
+                title={t(($) => $.newProject.startDate)}
                 onChange={(e) => setStartDate(e.target.value)}
               />
               <ArrowRight size={12} className="muted" aria-hidden />
@@ -228,22 +230,22 @@ export function NewProjectModal({ onClose, groupId, stateName }: { onClose: () =
                 type="date"
                 value={targetDate}
                 min={startDate || undefined}
-                aria-label="Fecha de fin"
-                title="Fecha de fin"
+                aria-label={t(($) => $.newProject.endDate)}
+                title={t(($) => $.newProject.endDate)}
                 onChange={(e) => setTargetDate(e.target.value)}
               />
             </span>
-            {!datesOk && <span className="date-chip-msg">El fin no puede ser anterior al inicio</span>}
+            {!datesOk && <span className="date-chip-msg">{t(($) => $.newProject.datesInvalid)}</span>}
           </div>
 
           <footer className="composer-foot">
-            <span className="hint">Solo lo verán el lead, los miembros, tú y los administradores · Ctrl + Enter para crear</span>
+            <span className="hint">{t(($) => $.newProject.hint)}</span>
             <span className="composer-spacer" />
             <button type="button" className="btn" onClick={onClose}>
-              Cancelar
+              {t(($) => $.common.actions.cancel)}
             </button>
             <button type="submit" className="btn btn-primary" disabled={!name.trim() || uploading > 0 || !datesOk}>
-              {uploading > 0 ? 'Subiendo imágenes…' : 'Crear proyecto'}
+              {uploading > 0 ? t(($) => $.newProject.uploading) : t(($) => $.newProject.create)}
             </button>
           </footer>
         </form>

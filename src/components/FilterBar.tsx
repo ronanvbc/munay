@@ -1,7 +1,9 @@
 import { CircleUserRound, LayoutGrid, List, Search, Tag, X } from 'lucide-react';
-import { PRIORITIES, PRIORITY_LABEL } from '../../shared/logic';
+import { useTranslation } from 'react-i18next';
+import { PRIORITIES } from '../../shared/logic';
 import type { GroupData, Priority, SavedView, ViewFilters } from '../../shared/types';
 import { EMPTY_FILTERS, activeFilters, clearFilter, isFiltered } from '../../shared/filters';
+import { filterFieldText, filterValueText } from '../lib/filterText';
 import { useStore } from '../lib/store';
 import { Avatar, Picker, PriorityIcon, TriggerText } from './ui';
 
@@ -14,35 +16,42 @@ interface Props {
 }
 
 export function FilterBar({ filters, onChange, groups, layout, onLayout }: Props) {
+  const { t } = useTranslation(['components', 'common']);
   const { data, me } = useStore();
   const set = (patch: Partial<ViewFilters>) => onChange({ ...filters, ...patch });
   const visibleIds = new Set(groups.flatMap((g) => g.memberIds));
   const people = data.users.filter((u) => u.isAdmin || visibleIds.has(u.id));
   const labelNames = [...new Set(groups.flatMap((g) => g.workspace.labels.map((l) => l.name)))].sort();
-  const active = activeFilters(filters, { userName: (id) => data.users.find((u) => u.id === id)?.name ?? 'Alguien' });
+  const userName = (id: string) => data.users.find((u) => u.id === id)?.name;
+  const active = activeFilters(filters);
   const assigneeLabel =
     filters.assignee === 'todos'
-      ? 'Responsable'
+      ? t(($) => $.filters.assignee)
       : filters.assignee === 'yo'
-        ? 'Asignados a mí'
+        ? t(($) => $.filters.mine)
         : filters.assignee === 'sin'
-          ? 'Sin responsable'
-          : (data.users.find((u) => u.id === filters.assignee)?.name ?? 'Responsable');
+          ? t(($) => $.common.unassigned)
+          : (userName(filters.assignee) ?? t(($) => $.filters.assignee));
 
   return (
     <div className="filterbar">
       <label className="filter-search">
         <Search size={14} className="muted" />
-        <input value={filters.text} placeholder="Filtrar…" aria-label="Filtrar por texto" onChange={(e) => set({ text: e.target.value })} />
+        <input
+          value={filters.text}
+          placeholder={t(($) => $.filters.searchPlaceholder)}
+          aria-label={t(($) => $.filters.searchLabel)}
+          onChange={(e) => set({ text: e.target.value })}
+        />
       </label>
       <Picker
-        label="Filtrar por responsable"
+        label={t(($) => $.filters.byAssignee)}
         value={filters.assignee}
         onChange={(v) => set({ assignee: v as string })}
         options={[
-          { value: 'todos', label: 'Cualquiera' },
-          { value: 'yo', label: 'Asignados a mí', icon: <Avatar user={me} size={16} /> },
-          { value: 'sin', label: 'Sin responsable', icon: <CircleUserRound size={16} className="muted" /> },
+          { value: 'todos', label: t(($) => $.filters.anyone) },
+          { value: 'yo', label: t(($) => $.filters.mine), icon: <Avatar user={me} size={16} /> },
+          { value: 'sin', label: t(($) => $.common.unassigned), icon: <CircleUserRound size={16} className="muted" /> },
           ...people.map((u) => ({ value: u.id, label: u.name, icon: <Avatar user={u} size={16} /> })),
         ]}
         className={filters.assignee !== 'todos' ? 'filter-on' : ''}
@@ -53,65 +62,77 @@ export function FilterBar({ filters, onChange, groups, layout, onLayout }: Props
         }
       />
       <Picker
-        label="Filtrar por prioridad"
+        label={t(($) => $.filters.byPriority)}
         value={filters.priority}
         onChange={(v) => set({ priority: v as Priority | 'todas' })}
-        options={[{ value: 'todas', label: 'Todas' }, ...PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p], icon: <PriorityIcon priority={p} /> }))]}
+        options={[
+          { value: 'todas', label: t(($) => $.filters.all) },
+          ...PRIORITIES.map((p) => ({ value: p, label: t(($) => $.common.priority[p]), icon: <PriorityIcon priority={p} /> })),
+        ]}
         className={filters.priority !== 'todas' ? 'filter-on' : ''}
         trigger={
           <TriggerText>
             <PriorityIcon priority={filters.priority === 'todas' ? 'media' : filters.priority} />
-            {filters.priority === 'todas' ? 'Prioridad' : PRIORITY_LABEL[filters.priority]}
+            {filters.priority === 'todas' ? t(($) => $.filters.priority) : t(($) => $.common.priority[filters.priority as Priority])}
           </TriggerText>
         }
       />
       <Picker
-        label="Filtrar por etiqueta"
+        label={t(($) => $.filters.byLabel)}
         value={filters.label ?? ''}
         onChange={(v) => set({ label: (v as string) || null })}
-        options={[{ value: '', label: 'Todas' }, ...labelNames.map((n) => ({ value: n, label: n }))]}
+        options={[{ value: '', label: t(($) => $.filters.all) }, ...labelNames.map((n) => ({ value: n, label: n }))]}
         className={filters.label ? 'filter-on' : ''}
         trigger={
           <TriggerText>
-            <Tag size={14} /> {filters.label ?? 'Etiqueta'}
+            <Tag size={14} /> {filters.label ?? t(($) => $.filters.label)}
           </TriggerText>
         }
       />
       {active.length > 0 && (
         <div className="chips filter-chips">
-          {active.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className="chip chip-on"
-              title={`Quitar filtro: ${f.label}`}
-              onClick={() => onChange(clearFilter(filters, f.key))}
-            >
-              <span className="muted">{f.label}</span>
-              <span>{f.value}</span>
-              <X size={12} />
-            </button>
-          ))}
+          {active.map((f) => {
+            const field = filterFieldText(f.key);
+            return (
+              <button
+                key={f.key}
+                type="button"
+                className="chip chip-on"
+                title={t(($) => $.filters.remove, { field })}
+                onClick={() => onChange(clearFilter(filters, f.key))}
+              >
+                <span className="muted">{field}</span>
+                <span>{filterValueText(f.value, userName)}</span>
+                <X size={12} />
+              </button>
+            );
+          })}
         </div>
       )}
       {isFiltered(filters) && (
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange({ ...EMPTY_FILTERS, groupId: filters.groupId })}>
-          <X size={14} /> Limpiar
+          <X size={14} /> {t(($) => $.filters.clear)}
         </button>
       )}
       {onLayout && (
-        <div className="segmented" role="group" aria-label="Diseño">
+        <div className="segmented" role="group" aria-label={t(($) => $.filters.layout)}>
           <button
             type="button"
             aria-pressed={layout === 'tablero'}
             className={layout === 'tablero' ? 'on' : ''}
             onClick={() => onLayout('tablero')}
-            title="Tablero"
+            title={t(($) => $.filters.board)}
           >
-            <LayoutGrid size={14} /> Tablero
+            <LayoutGrid size={14} /> {t(($) => $.filters.board)}
           </button>
-          <button type="button" aria-pressed={layout === 'lista'} className={layout === 'lista' ? 'on' : ''} onClick={() => onLayout('lista')} title="Lista">
-            <List size={14} /> Lista
+          <button
+            type="button"
+            aria-pressed={layout === 'lista'}
+            className={layout === 'lista' ? 'on' : ''}
+            onClick={() => onLayout('lista')}
+            title={t(($) => $.filters.list)}
+          >
+            <List size={14} /> {t(($) => $.filters.list)}
           </button>
         </div>
       )}

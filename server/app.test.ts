@@ -268,8 +268,13 @@ describe.skipIf(!dbConfig)('API sobre SQL Server', () => {
       expect(real.data).toEqual(fake.data);
       const notes = (await admin('GET', '/api/bootstrap')).data.notifications;
       expect(notes.length).toBe(inboxBefore + 1);
-      expect(notes[0]).toMatchObject({ kind: 'acceso', groupId: groupB });
-      expect(notes[0].text).toContain('Me asignaron una tarea');
+      // El aviso dice qué se pidió con datos (la web lo redacta en el idioma de quien lo lee).
+      expect(notes[0]).toMatchObject({
+        kind: 'acceso',
+        groupId: groupB,
+        text: null,
+        message: { code: 'accessGroup', who: 'Ana', username: 'ana', group: 'Grupo B', note: 'Me asignaron una tarea' },
+      });
       // Repetir la misma solicitud enseguida no vuelve a molestar.
       expect((await ana('POST', '/api/access-requests', { path: `/grupo/${keyB}` })).status).toBe(429);
     });
@@ -481,6 +486,65 @@ describe.skipIf(!dbConfig)('API sobre SQL Server', () => {
         await fresh.close();
         await dropDatabase(freshDb);
       }
+    });
+  });
+
+  describe('idioma de la interfaz y errores con código', () => {
+    const elena = client();
+    let elenaId = '';
+
+    beforeAll(async () => {
+      elenaId = (await admin('POST', '/api/admin/users', { username: 'elena', name: 'Elena', password: 'secreto123', groupIds: [groupA] })).data.id;
+      expect((await elena('POST', '/api/login', { username: 'elena', password: 'secreto123' })).status).toBe(200);
+    });
+
+    it('los errores llegan con un código que la web traduce, además del texto', async () => {
+      const wrong = await client()('POST', '/api/login', { username: 'elena', password: 'mal' });
+      expect(wrong.status).toBe(401);
+      expect(wrong.data).toEqual({ error: 'Usuario o contraseña incorrectos.', code: 'auth.invalidCredentials' });
+      expect((await elena('GET', '/api/no-existe')).data.code).toBe('http.notFound');
+      expect((await client()('GET', '/api/bootstrap')).data.code).toBe('http.unauthorized');
+      expect((await elena('PATCH', '/api/me', { currentPassword: 'secreto123', newPassword: 'corta' })).data.code).toBe('password.tooShort');
+    });
+
+    it('sin elegir idioma la cuenta no tiene ninguno (la web usa el del navegador)', async () => {
+      expect((await elena('GET', '/api/session')).data.user.language).toBeNull();
+    });
+
+    it('guarda el idioma elegido en la cuenta y lo devuelve en la sesión', async () => {
+      const auditBefore = (await admin('GET', '/api/admin/overview')).data.audit.length;
+      const res = await elena('PATCH', '/api/me', { language: 'en' });
+      expect(res.status).toBe(200);
+      expect(res.data.user.language).toBe('en');
+      expect((await elena('GET', '/api/session')).data.user.language).toBe('en');
+      expect((await elena('GET', '/api/bootstrap')).data.me.language).toBe('en');
+      // Es una preferencia personal: no llena la auditoría.
+      expect((await admin('GET', '/api/admin/overview')).data.audit.length).toBe(auditBefore);
+    });
+
+    it('rechaza idiomas que no existen y conserva el que había', async () => {
+      for (const language of ['fr', 'EN', '', 7, null]) {
+        const res = await elena('PATCH', '/api/me', { language });
+        expect(res.status).toBe(400);
+        expect(res.data.code).toBe('auth.invalidLanguage');
+      }
+      expect((await elena('GET', '/api/session')).data.user.language).toBe('en');
+    });
+
+    it('el idioma de cada persona no se comparte con las demás', async () => {
+      const boot: Bootstrap = (await admin('GET', '/api/bootstrap')).data;
+      const seen = boot.users.find((u) => u.id === elenaId);
+      expect(seen).toBeDefined();
+      expect(seen).not.toHaveProperty('language');
+    });
+
+    it('los avisos llegan como datos, sin texto redactado por el servidor', async () => {
+      const boot: Bootstrap = (await admin('GET', '/api/bootstrap')).data;
+      const stateId = boot.groups.find((g) => g.id === groupA)!.workspace.states[0].id;
+      await admin('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/create', id: 'p-avisos', name: 'Avisos', stateId } });
+      await admin('POST', `/api/groups/${groupA}/actions`, { action: { type: 'project/update', projectId: 'p-avisos', patch: { assigneeId: elenaId } } });
+      const notes = (await elena('GET', '/api/bootstrap')).data.notifications;
+      expect(notes[0]).toMatchObject({ kind: 'asignacion', text: null, message: { code: 'projectAssigned', who: 'Admin', project: 'Avisos' } });
     });
   });
 });

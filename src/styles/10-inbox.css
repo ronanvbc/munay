@@ -49,6 +49,14 @@
 .inbox-unread .inbox-text {
   font-weight: 500;
 }
+/* Lo que escribió quien pide acceso: debajo del aviso, como cita. */
+.inbox-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 400;
+}
 .inbox-group {
   display: inline-flex;
   align-items: center;

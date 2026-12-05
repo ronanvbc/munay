@@ -1,0 +1,14 @@
+{
+  "myTasks": {
+    "tabsLabel": "Tipo",
+    "tabs": {
+      "issues": "Issues",
+      "actividades": "Actividades",
+      "proyectos": "Proyectos"
+    },
+    "emptyTitle": "Nada pendiente aquí",
+    "emptyBody": "Lo que te asignen en tus grupos aparecerá en esta página.",
+    "due": "Vence {{date}}",
+    "noDate": "Sin fecha"
+  }
+}

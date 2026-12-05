@@ -1,13 +1,21 @@
-import { PRIORITIES, PRIORITY_LABEL } from './logic';
+import { PRIORITIES } from './logic';
 import type { GroupData, Id, Priority, Project, ViewFilters } from './types';
 
 export const EMPTY_FILTERS: ViewFilters = { groupId: null, assignee: 'todos', priority: 'todas', label: null, text: '' };
 
 export type FilterKey = 'assignee' | 'priority' | 'label' | 'text';
 
-export interface FilterContext {
-  userName: (id: Id) => string;
-}
+/**
+ * Valor de un filtro activo, sin redactar: la web lo convierte en texto en el idioma de cada persona
+ * (src/lib/filterText.ts). Así este archivo sirve igual al servidor y a cualquier idioma.
+ */
+export type FilterValue =
+  | { kind: 'mine' }
+  | { kind: 'unassigned' }
+  | { kind: 'user'; userId: Id }
+  | { kind: 'priority'; priority: Priority }
+  | { kind: 'label'; name: string }
+  | { kind: 'text'; text: string };
 
 /**
  * Declarative description of one filterable property.
@@ -19,11 +27,10 @@ export interface FilterContext {
  */
 interface FilterField {
   key: FilterKey;
-  label: string;
   compareOptions: readonly string[];
   defaultCompareOption: string;
   isActive(f: ViewFilters): boolean;
-  describe(f: ViewFilters, ctx: FilterContext): string | null;
+  describe(f: ViewFilters): FilterValue | null;
   matches(project: Project, group: GroupData, f: ViewFilters, meId: Id): boolean;
   clear(f: ViewFilters): ViewFilters;
 }
@@ -32,15 +39,14 @@ const isPriority = (v: unknown): v is Priority => typeof v === 'string' && (PRIO
 
 const assigneeField: FilterField = {
   key: 'assignee',
-  label: 'Responsable',
-  compareOptions: ['es', 'sin responsable', 'asignados a mí'],
-  defaultCompareOption: 'es',
+  compareOptions: ['is', 'unassigned', 'mine'],
+  defaultCompareOption: 'is',
   isActive: (f) => f.assignee !== 'todos',
-  describe: (f, ctx) => {
+  describe: (f) => {
     if (f.assignee === 'todos') return null;
-    if (f.assignee === 'yo') return 'Asignados a mí';
-    if (f.assignee === 'sin') return 'Sin responsable';
-    return ctx.userName(f.assignee);
+    if (f.assignee === 'yo') return { kind: 'mine' };
+    if (f.assignee === 'sin') return { kind: 'unassigned' };
+    return { kind: 'user', userId: f.assignee };
   },
   matches: (p, _group, f, meId) => {
     if (f.assignee === 'todos') return true;
@@ -53,22 +59,20 @@ const assigneeField: FilterField = {
 
 const priorityField: FilterField = {
   key: 'priority',
-  label: 'Prioridad',
-  compareOptions: ['es'],
-  defaultCompareOption: 'es',
+  compareOptions: ['is'],
+  defaultCompareOption: 'is',
   isActive: (f) => f.priority !== 'todas',
-  describe: (f) => (f.priority === 'todas' ? null : PRIORITY_LABEL[f.priority]),
+  describe: (f) => (f.priority === 'todas' ? null : { kind: 'priority', priority: f.priority }),
   matches: (p, _group, f) => f.priority === 'todas' || p.priority === f.priority,
   clear: (f) => ({ ...f, priority: 'todas' }),
 };
 
 const labelField: FilterField = {
   key: 'label',
-  label: 'Etiqueta',
-  compareOptions: ['es'],
-  defaultCompareOption: 'es',
+  compareOptions: ['is'],
+  defaultCompareOption: 'is',
   isActive: (f) => f.label !== null && f.label.trim() !== '',
-  describe: (f) => (f.label ? f.label : null),
+  describe: (f) => (f.label ? { kind: 'label', name: f.label } : null),
   matches: (p, group, f) => {
     if (!f.label) return true;
     const wanted = f.label.trim().toLowerCase();
@@ -79,13 +83,12 @@ const labelField: FilterField = {
 
 const textField: FilterField = {
   key: 'text',
-  label: 'Texto',
-  compareOptions: ['contiene'],
-  defaultCompareOption: 'contiene',
+  compareOptions: ['contains'],
+  defaultCompareOption: 'contains',
   isActive: (f) => f.text.trim() !== '',
   describe: (f) => {
     const q = f.text.trim();
-    return q ? `«${q}»` : null;
+    return q ? { kind: 'text', text: q } : null;
   },
   matches: (p, _group, f) => {
     const q = f.text.trim().toLowerCase();
@@ -121,16 +124,15 @@ export function matchesProject(p: Project, group: GroupData, f: ViewFilters, meI
 
 export interface ActiveFilter {
   key: FilterKey;
-  label: string;
-  value: string;
+  value: FilterValue;
 }
 
 /** Every filter doing work right now, ready to render as a chip or read out in a tooltip. */
-export function activeFilters(f: ViewFilters, ctx: FilterContext): ActiveFilter[] {
+export function activeFilters(f: ViewFilters): ActiveFilter[] {
   const out: ActiveFilter[] = [];
   for (const field of FILTER_FIELDS) {
-    const value = field.isActive(f) ? field.describe(f, ctx) : null;
-    if (value) out.push({ key: field.key, label: field.label, value });
+    const value = field.isActive(f) ? field.describe(f) : null;
+    if (value) out.push({ key: field.key, value });
   }
   return out;
 }
@@ -138,12 +140,6 @@ export function activeFilters(f: ViewFilters, ctx: FilterContext): ActiveFilter[
 export function clearFilter(f: ViewFilters, key: FilterKey): ViewFilters {
   const field = FILTER_FIELDS.find((x) => x.key === key);
   return field ? field.clear(f) : f;
-}
-
-export function describeFilters(f: ViewFilters, ctx: FilterContext): string {
-  return activeFilters(f, ctx)
-    .map((a) => `${a.label}: ${a.value}`)
-    .join(' · ');
 }
 
 export const isFiltered = (f: ViewFilters) => FILTER_FIELDS.some((field) => field.isActive(f));

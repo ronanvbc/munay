@@ -16,7 +16,7 @@ GO
 CREATE OR ALTER VIEW dbo.vw_session_users
 AS
 SELECT s.token_hash, s.expires_at,
-       u.id, u.username, u.name, u.password_hash, u.is_admin, u.active, u.created_at, u.views, u.last_seen_at
+       u.id, u.username, u.name, u.password_hash, u.is_admin, u.active, u.created_at, u.views, u.last_seen_at, u.ui_language
 FROM dbo.sessions AS s
 JOIN dbo.users AS u ON u.id = s.user_id
 WHERE u.active = 1;

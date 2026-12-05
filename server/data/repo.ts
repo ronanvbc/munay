@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import sql from 'mssql';
 import { normalizeWorkspace } from '../../shared/logic';
+import { parseNotificationMessage, type NotificationMessage } from '../../shared/notify';
+import { isLanguage, type Language } from '../../shared/languages';
 import type { AuditEntry, Id, Notification, NotificationKind, SavedView, User, Workspace } from '../../shared/types';
 import type { SqlConfig } from '../config';
 import { workspaceFromRows, workspacePayload } from './workspaceRows';
@@ -16,6 +18,7 @@ export interface UserRow {
   created_at: number;
   views: string;
   last_seen_at?: number | null;
+  ui_language?: string | null;
 }
 
 export interface GroupRow {
@@ -151,6 +154,9 @@ export const toUser = (u: UserRow): User => ({
   lastSeenAt: u.last_seen_at ?? null,
 });
 
+/** La propia cuenta: lo que ve cualquiera más lo que solo le importa a su dueño (su idioma). */
+export const toSelf = (u: UserRow): User => ({ ...toUser(u), language: isLanguage(u.ui_language) ? u.ui_language : null });
+
 /**
  * Todo el acceso a datos. El código no contiene consultas: solo invoca procedimientos almacenados
  * (`db/programmable`), que a su vez usan las tablas y vistas. Así el login de la aplicación puede
@@ -249,13 +255,14 @@ export class Repo {
     });
   }
 
-  async updateUser(id: Id, f: { name?: string; passwordHash?: string; isAdmin?: boolean; active?: boolean }) {
+  async updateUser(id: Id, f: { name?: string; passwordHash?: string; isAdmin?: boolean; active?: boolean; language?: Language }) {
     await this.call('usp_user_update', {
       id,
       name: f.name,
       password_hash: f.passwordHash,
       is_admin: f.isAdmin === undefined ? undefined : f.isAdmin ? 1 : 0,
       active: f.active === undefined ? undefined : f.active ? 1 : 0,
+      ui_language: f.language,
     });
   }
 
@@ -413,7 +420,9 @@ export class Repo {
     groupId: Id;
     projectId: Id | null;
     kind: NotificationKind;
-    text: string;
+    /** Los avisos nuevos llevan `message`; `text` solo los que ya llegan redactados (importados). */
+    message?: NotificationMessage | null;
+    text?: string | null;
     actorName: string | null;
     now: number;
     readAt?: number | null;
@@ -424,7 +433,8 @@ export class Repo {
       group_id: n.groupId,
       project_id: n.projectId,
       kind: n.kind,
-      text: n.text,
+      text: n.text ?? null,
+      message: n.message ? JSON.stringify(n.message) : null,
       actor_name: n.actorName,
       created_at: n.now,
       read_at: n.readAt ?? null,
@@ -436,7 +446,8 @@ export class Repo {
       group_id: Id;
       project_id: Id | null;
       kind: NotificationKind;
-      text: string;
+      text: string | null;
+      message: string | null;
       actor_name: string | null;
       created_at: number;
       read_at: number | null;
@@ -446,6 +457,7 @@ export class Repo {
       groupId: n.group_id,
       projectId: n.project_id,
       kind: n.kind,
+      message: parseNotificationMessage(n.message),
       text: n.text,
       actorName: n.actor_name,
       createdAt: n.created_at,

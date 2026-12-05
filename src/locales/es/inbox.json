@@ -1,0 +1,27 @@
+{
+  "show": "Mostrar",
+  "all": "Todas",
+  "unread": "No leídas",
+  "unreadCount": "No leídas ({{unread}})",
+  "markAllRead": "Marcar todo como leído",
+  "allCaughtUp": "Todo al día",
+  "empty": "Sin notificaciones",
+  "emptyBody": "Aquí llegan las asignaciones, menciones y comentarios sobre tu trabajo.",
+  "unreadDot": "No leída",
+  "messages": {
+    "projectAssigned": "{{who}} te asignó el proyecto «{{project}}»",
+    "projectMoved": "{{who}} movió «{{project}}» a «{{state}}»",
+    "activityAssigned": "{{who}} te asignó la actividad «{{activity}}» en «{{project}}»",
+    "issueAssigned": "{{who}} te asignó el issue «{{issue}}» en «{{project}}»",
+    "issueStatusChanged": "{{who}} cambió tu issue «{{issue}}» a {{status}}",
+    "mentionedInProject": "{{who}} te mencionó en «{{project}}»",
+    "mentionedInIssue": "{{who}} te mencionó en el issue «{{issue}}»",
+    "commentedOnProject": "{{who}} comentó en «{{project}}»",
+    "commentedOnIssue": "{{who}} comentó en el issue «{{issue}}»",
+    "accessGroup": "{{who}} (@{{username}}) solicita acceso al grupo «{{group}}»",
+    "accessIssue": "{{who}} (@{{username}}) solicita acceso a la issue {{key}} «{{issue}}» (grupo «{{group}}»)",
+    "accessProject": "{{who}} (@{{username}}) solicita acceso al proyecto «{{project}}» (grupo «{{group}}»)",
+    "accessProjectIssue": "{{who}} (@{{username}}) solicita acceso a una issue del proyecto «{{project}}» (grupo «{{group}}»)",
+    "accessNote": "«{{note}}»"
+  }
+}

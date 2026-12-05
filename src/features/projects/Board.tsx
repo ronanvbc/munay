@@ -1,5 +1,6 @@
 import { CalendarDays, CheckSquare, MessageSquare, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { coverImageId } from '../../../shared/logic';
 import type { GroupData, Id, Project } from '../../../shared/types';
 import { GroupBadge } from '../../components/GroupBadge';
@@ -22,6 +23,7 @@ interface Drag {
  * mueve el proyecto dentro de su propio grupo, porque cada grupo tiene sus estados.
  */
 export function Board({ sections, filtered }: { sections: ListSection[]; filtered: boolean }) {
+  const { t } = useTranslation('projects');
   const { dispatch } = useStore();
   const [drag, setDrag] = useState<Drag | null>(null);
   const [overColumn, setOverColumn] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function Board({ sections, filtered }: { sections: ListSection[]; filtere
   };
 
   return (
-    <div className="board" role="region" aria-label="Tablero de proyectos">
+    <div className="board" role="region" aria-label={t(($) => $.board.label)}>
       {columns.map((column) => {
         const items = sections.flatMap(({ group, projects }) => {
           const stateId = column.stateByGroup.get(group.id);
@@ -75,8 +77,8 @@ export function Board({ sections, filtered }: { sections: ListSection[]; filtere
                 <button
                   type="button"
                   className="icon-btn icon-btn-sm column-add"
-                  aria-label={`Nuevo proyecto en ${column.name}`}
-                  title={`Nuevo proyecto en «${column.name}»`}
+                  aria-label={t(($) => $.board.newIn, { state: column.name })}
+                  title={t(($) => $.board.newIn, { state: column.name })}
                   onClick={() => setNuevoEn(column.name)}
                 >
                   <Plus size={14} />
@@ -101,7 +103,7 @@ export function Board({ sections, filtered }: { sections: ListSection[]; filtere
               ))}
               {items.length === 0 && (
                 <p className="column-empty">
-                  {drag && !accepts ? 'Este grupo no tiene este estado' : filtered ? 'Sin coincidencias' : 'Arrastra proyectos aquí'}
+                  {drag && !accepts ? t(($) => $.board.stateMissing) : filtered ? t(($) => $.board.noMatches) : t(($) => $.board.dropHere)}
                 </p>
               )}
             </div>
@@ -125,6 +127,7 @@ interface CardProps {
 }
 
 function ProjectCard({ group, project, showGroup, dragging, canDrop, onDragStart, onDragEnd, onDropBefore }: CardProps) {
+  const { t } = useTranslation(['projects', 'common']);
   const { user } = useStore();
   const [over, setOver] = useState(false);
   const doneActivities = project.activities.filter((a) => a.done).length;
@@ -168,7 +171,7 @@ function ProjectCard({ group, project, showGroup, dragging, canDrop, onDragStart
       {cover && <img className="card-cover" src={imageUrl(cover)} alt="" loading="lazy" draggable={false} />}
       <div className="card-top">
         {showGroup && (
-          <span className="card-group" title={`Grupo: ${group.name}`}>
+          <span className="card-group" title={t(($) => $.board.group, { group: group.name })}>
             <GroupBadge group={group} size={16} />
           </span>
         )}
@@ -176,7 +179,7 @@ function ProjectCard({ group, project, showGroup, dragging, canDrop, onDragStart
         <span className="card-icons">
           {tasks > 0 && <ProgressRing done={doneActivities + closedIssues} total={tasks} />}
           <PriorityIcon priority={project.priority} />
-          {assignee ? <Avatar user={assignee} size={20} /> : <span className="avatar-placeholder" title="Sin responsable" />}
+          {assignee ? <Avatar user={assignee} size={20} /> : <span className="avatar-placeholder" title={t(($) => $.common.unassigned)} />}
         </span>
       </div>
       {labels.length > 0 && (
@@ -187,25 +190,28 @@ function ProjectCard({ group, project, showGroup, dragging, canDrop, onDragStart
         </div>
       )}
       <div className="card-meta">
-        <span title={openIssues ? `${openIssues} abiertos de ${project.issues.length}` : 'Issues'}>
-          {project.issues.length} {project.issues.length === 1 ? 'issue' : 'issues'}
+        <span title={openIssues ? t(($) => $.board.openOf, { open: openIssues, total: project.issues.length }) : t(($) => $.board.issuesHint)}>
+          {t(($) => $.board.issues, { count: project.issues.length })}
         </span>
         {project.activities.length > 0 && (
-          <span title="Actividades completadas">
+          <span title={t(($) => $.activitiesDone)}>
             <CheckSquare size={12} /> {doneActivities}/{project.activities.length}
           </span>
         )}
         {project.comments.length > 0 && (
-          <span title="Comentarios">
+          <span title={t(($) => $.board.comments)}>
             <MessageSquare size={12} /> {project.comments.length}
           </span>
         )}
         {target && (
-          <span className={overdue ? 'overdue' : undefined} title={overdue ? `Venció el ${formatDay(target)}` : `Fin previsto: ${formatDay(target)}`}>
+          <span
+            className={overdue ? 'overdue' : undefined}
+            title={overdue ? t(($) => $.board.overdue, { date: formatDay(target) }) : t(($) => $.board.target, { date: formatDay(target) })}
+          >
             <CalendarDays size={12} /> {formatDay(target)}
           </span>
         )}
-        <span className="card-time" title="Última actualización">
+        <span className="card-time" title={t(($) => $.board.updated)}>
           {formatRelative(project.updatedAt)}
         </span>
       </div>
@@ -215,9 +221,10 @@ function ProjectCard({ group, project, showGroup, dragging, canDrop, onDragStart
 
 /** Anillo de avance: actividades hechas e issues cerrados sobre el total. */
 function ProgressRing({ done, total }: { done: number; total: number }) {
+  const { t } = useTranslation('projects');
   const r = 6;
   const length = 2 * Math.PI * r;
-  const label = `${Math.round((done / total) * 100)} % completado (${done} de ${total})`;
+  const label = t(($) => $.board.progress, { percent: Math.round((done / total) * 100), done, total });
   return (
     <svg className={`progress-ring${done === total ? ' progress-ring-done' : ''}`} width={16} height={16} viewBox="0 0 16 16" role="img" aria-label={label}>
       <title>{label}</title>
@@ -239,6 +246,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
 
 /** Alta rápida en un solo grupo: basta con escribir el nombre. */
 function QuickAdd({ group, column }: { group: GroupData; column: Column }) {
+  const { t } = useTranslation('projects');
   const { dispatch } = useStore();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -255,8 +263,8 @@ function QuickAdd({ group, column }: { group: GroupData; column: Column }) {
       <button
         type="button"
         className="icon-btn icon-btn-sm column-add"
-        aria-label={`Nuevo proyecto en ${column.name}`}
-        title={`Nuevo proyecto en «${column.name}»`}
+        aria-label={t(($) => $.board.newIn, { state: column.name })}
+        title={t(($) => $.board.newIn, { state: column.name })}
         onClick={() => setOpen(true)}
       >
         <Plus size={14} />
@@ -266,8 +274,8 @@ function QuickAdd({ group, column }: { group: GroupData; column: Column }) {
           <input
             autoFocus
             value={name}
-            placeholder={`Nuevo en «${column.name}»`}
-            aria-label={`Nombre del nuevo proyecto en ${column.name}`}
+            placeholder={t(($) => $.board.newInPlaceholder, { state: column.name })}
+            aria-label={t(($) => $.board.newInName, { state: column.name })}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => !name.trim() && setOpen(false)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}

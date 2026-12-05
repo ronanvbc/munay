@@ -8,7 +8,9 @@ db/
 │   ├── V001__esquema_inicial.sql … V004__clave_de_grupo.sql
 │   ├── V005__modelo_relacional.sql
 │   ├── V006__fechas_de_proyecto.sql   (fecha de inicio y de fin, opcionales)
-│   └── V007__miembros_de_proyecto.sql (quién ve cada proyecto)
+│   ├── V007__miembros_de_proyecto.sql (quién ve cada proyecto)
+│   ├── V008__idioma_de_usuario.sql    (idioma de la interfaz de cada persona)
+│   └── V009__avisos_traducibles.sql   (los avisos guardan qué pasó, no la frase)
 └── programmable/    REPETIBLES: vistas y procedimientos (CREATE OR ALTER). Se reaplican al cambiar.
     ├── 10_vistas.sql          (incluye vw_projects, vw_issues, vw_history para seguimiento)
     ├── 20_usuarios.sql

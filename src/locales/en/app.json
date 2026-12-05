@@ -1,0 +1,60 @@
+{
+  "nav": {
+    "label": "Navigation",
+    "personal": "Personal",
+    "inbox": "Inbox",
+    "myTasks": "My tasks",
+    "projects": "Projects",
+    "views": "Views",
+    "members": "Members",
+    "admin": "Administration",
+    "tasks": "Tasks"
+  },
+  "sections": {
+    "workspace": "Workspace",
+    "yourViews": "Your views",
+    "allGroups": "All groups",
+    "yourGroups": "Your groups",
+    "noGroups": "You don't belong to any group yet. Ask an administrator to add you."
+  },
+  "toolbar": {
+    "search": "Search",
+    "searchHint": "Search (Ctrl K)",
+    "newProject": "New project",
+    "newProjectHint": "New project (C)"
+  },
+  "live": {
+    "on": "Live",
+    "off": "Offline",
+    "onHint": "Receiving changes in real time",
+    "offHint": "Reconnecting…"
+  },
+  "footer": {
+    "shortcuts": "Shortcuts",
+    "shortcutsHint": "Keyboard shortcuts (?)"
+  },
+  "userMenu": {
+    "handle": "@{{username}}",
+    "handleAdmin": "@{{username}} · administrator",
+    "profile": "My profile",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "shortcuts": "Keyboard shortcuts",
+    "logout": "Log out"
+  },
+  "status": {
+    "saving": "Saving…",
+    "offline": "Offline · retrying…",
+    "closeNotice": "Dismiss notice"
+  },
+  "title": {
+    "inboxUnread": "Inbox ({{unread}})",
+    "noAccess": "No access",
+    "group": "Group",
+    "project": "Project",
+    "view": "View",
+    "issue": "Task",
+    "login": "Log in",
+    "setup": "Initial setup"
+  }
+}

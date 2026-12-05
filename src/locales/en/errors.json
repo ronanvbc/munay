@@ -1,0 +1,23 @@
+{
+  "http": {
+    "notFound": "Not found.",
+    "forbidden": "Request not allowed.",
+    "unauthorized": "Log in to continue.",
+    "adminOnly": "Administrators only.",
+    "internal": "Internal server error."
+  },
+  "auth": {
+    "alreadyConfigured": "Munay is already set up.",
+    "invalidUsername": "Username: 3-32 letters, digits, dot, hyphen or underscore.",
+    "nameRequired": "Enter your name.",
+    "tooManyAttempts": "Too many attempts. Wait {{seconds}} s.",
+    "invalidCredentials": "Incorrect username or password.",
+    "accountDisabled": "This account is disabled.",
+    "wrongCurrentPassword": "The current password is not correct.",
+    "invalidLanguage": "Language not available."
+  },
+  "password": {
+    "tooShort": "The password must be at least 8 characters long.",
+    "tooLong": "The password is too long."
+  }
+}

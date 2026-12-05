@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import type { Id } from '../../shared/types';
 import { api } from './api';
 
@@ -29,10 +30,13 @@ export const FILE_EXTENSIONS = [
   'msg',
 ];
 
-/** Uploads one image to the group and returns its id. Throws with a readable message. */
+const MB = 1024 * 1024;
+
+/** Uploads one image to the group and returns its id. Throws with a readable message (current language). */
 export async function uploadImage(groupId: Id, file: File): Promise<Id> {
-  if (!IMAGE_TYPES.includes(file.type)) throw new Error(`«${file.name}» no es PNG, JPEG, GIF, WebP, AVIF ni BMP.`);
-  if (file.size > MAX_IMAGE_BYTES) throw new Error(`«${file.name}» supera los 15 MB.`);
+  const t = i18next.getFixedT(null, 'common');
+  if (!IMAGE_TYPES.includes(file.type)) throw new Error(t(($) => $.upload.notImage, { name: file.name }));
+  if (file.size > MAX_IMAGE_BYTES) throw new Error(t(($) => $.upload.tooBig, { name: file.name, size: MAX_IMAGE_BYTES / MB }));
   const { id } = await api.post<{ id: Id }>(`/api/groups/${groupId}/images`, file, {
     'content-type': file.type,
     'x-file-name': encodeURIComponent(file.name || 'imagen-pegada.png'),
@@ -42,9 +46,10 @@ export async function uploadImage(groupId: Id, file: File): Promise<Id> {
 
 /** Sube un archivo que no es imagen (PDF, Excel…) como adjunto del grupo. */
 export async function uploadFile(groupId: Id, file: File): Promise<Id> {
+  const t = i18next.getFixedT(null, 'common');
   const ext = /\.([a-z0-9]{1,8})$/i.exec(file.name)?.[1].toLowerCase() ?? '';
-  if (!FILE_EXTENSIONS.includes(ext)) throw new Error(`«${file.name}»: tipo no admitido (${FILE_EXTENSIONS.join(', ')}).`);
-  if (file.size > MAX_FILE_BYTES) throw new Error(`«${file.name}» supera los 25 MB.`);
+  if (!FILE_EXTENSIONS.includes(ext)) throw new Error(t(($) => $.upload.typeNotAllowed, { name: file.name, types: FILE_EXTENSIONS.join(', ') }));
+  if (file.size > MAX_FILE_BYTES) throw new Error(t(($) => $.upload.tooBig, { name: file.name, size: MAX_FILE_BYTES / MB }));
   const { id } = await api.post<{ id: Id }>(`/api/groups/${groupId}/files`, file, {
     'content-type': 'application/octet-stream',
     'x-file-name': encodeURIComponent(file.name),

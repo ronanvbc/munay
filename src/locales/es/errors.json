@@ -1,0 +1,23 @@
+{
+  "http": {
+    "notFound": "No encontrado.",
+    "forbidden": "Petición no permitida.",
+    "unauthorized": "Inicia sesión para continuar.",
+    "adminOnly": "Solo para administradores.",
+    "internal": "Error interno del servidor."
+  },
+  "auth": {
+    "alreadyConfigured": "Munay ya está configurado.",
+    "invalidUsername": "Usuario: 3-32 letras, números, punto, guion o guion bajo.",
+    "nameRequired": "Indica tu nombre.",
+    "tooManyAttempts": "Demasiados intentos. Espera {{seconds}} s.",
+    "invalidCredentials": "Usuario o contraseña incorrectos.",
+    "accountDisabled": "Esta cuenta está desactivada.",
+    "wrongCurrentPassword": "La contraseña actual no es correcta.",
+    "invalidLanguage": "Idioma no disponible."
+  },
+  "password": {
+    "tooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "tooLong": "La contraseña es demasiado larga."
+  }
+}

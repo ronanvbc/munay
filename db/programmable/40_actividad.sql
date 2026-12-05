@@ -20,7 +20,7 @@ AS
   JOIN dbo.sessions AS s ON s.user_id = u.id
   WHERE s.token_hash = @token_hash AND s.expires_at > @now AND u.active = 1
     AND (u.last_seen_at IS NULL OR u.last_seen_at < @now - 60000);
-  SELECT id, username, name, password_hash, is_admin, active, created_at, views, last_seen_at
+  SELECT id, username, name, password_hash, is_admin, active, created_at, views, last_seen_at, ui_language
   FROM dbo.vw_session_users
   WHERE token_hash = @token_hash AND expires_at > @now;
 GO
@@ -94,19 +94,22 @@ AS
 GO
 
 -- ── Notificaciones ──────────────────────────────────────────────────────────────
+-- @message: qué pasó y con qué datos (JSON), para redactarlo en el idioma de quien lo lee.
+-- @text: solo para avisos antiguos o importados, que ya llegan redactados.
 CREATE OR ALTER PROCEDURE dbo.usp_notification_insert
   @id NVARCHAR(100), @user_id NVARCHAR(100), @group_id NVARCHAR(100), @project_id NVARCHAR(100) = NULL,
-  @kind NVARCHAR(50), @text NVARCHAR(MAX), @actor_name NVARCHAR(200) = NULL, @created_at BIGINT, @read_at BIGINT = NULL
+  @kind NVARCHAR(50), @text NVARCHAR(MAX) = NULL, @message NVARCHAR(MAX) = NULL, @actor_name NVARCHAR(200) = NULL,
+  @created_at BIGINT, @read_at BIGINT = NULL
 AS
   SET NOCOUNT ON;
-  INSERT INTO dbo.notifications (id, user_id, group_id, project_id, kind, text, actor_name, created_at, read_at)
-  VALUES (@id, @user_id, @group_id, @project_id, @kind, @text, @actor_name, @created_at, @read_at);
+  INSERT INTO dbo.notifications (id, user_id, group_id, project_id, kind, text, message, actor_name, created_at, read_at)
+  VALUES (@id, @user_id, @group_id, @project_id, @kind, @text, @message, @actor_name, @created_at, @read_at);
 GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_notification_list @user_id NVARCHAR(100), @limit INT
 AS
   SET NOCOUNT ON;
-  SELECT TOP (@limit) id, group_id, project_id, kind, text, actor_name, created_at, read_at
+  SELECT TOP (@limit) id, group_id, project_id, kind, text, message, actor_name, created_at, read_at
   FROM dbo.notifications WHERE user_id = @user_id ORDER BY created_at DESC;
 GO
 
