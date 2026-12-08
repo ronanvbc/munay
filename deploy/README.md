@@ -87,12 +87,16 @@ Se guardan las 3 últimas versiones en `/opt/munay/versiones/`.
 | Ruta | Contenido |
 |---|---|
 | `/opt/munay/actual` | Enlace a la versión en uso |
-| `/etc/munay/munay.env` | Configuración de producción y contraseñas de la app (root y grupo munay) |
+| `/etc/munay/munay.env` | Configuración de producción, contraseñas de la app y `MUNAY_SECRET_KEY`, la llave que cifra la clave de API del agente de IA (root y grupo munay) |
 | `/etc/munay/sa.env`, `copia.env` | Contraseñas de `sa` y del login de copias (solo root) |
 | `/var/opt/mssql/backup/` | Copias de seguridad |
 | `/etc/caddy/Caddyfile` | Se genera desde `deploy/plantillas/Caddyfile`: no lo edites a mano |
 
 **Nunca copies el contenido de `/etc/munay/` a un chat, un correo ni a git.**
+
+`MUNAY_SECRET_KEY` la crea el instalador (o la primera actualización, en instalaciones anteriores) y
+no debe cambiarse. Si la pierdes, nada se rompe: vuelve a escribir la clave de API del agente en
+Administración → Agente de IA.
 
 ## Comandos útiles
 

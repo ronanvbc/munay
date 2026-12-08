@@ -19,5 +19,24 @@
   "password": {
     "tooShort": "La contraseña debe tener al menos 8 caracteres.",
     "tooLong": "La contraseña es demasiado larga."
+  },
+  "agent": {
+    "notConfigured": "El agente todavía no está configurado.",
+    "invalidSettings": "La configuración del agente no es válida.",
+    "invalidUrl": "Dirección no válida: debe empezar por http:// o https:// (por ejemplo, http://localhost:11434/v1).",
+    "insecureUrl": "Con una clave de API la dirección debe usar https:// (salvo si la IA está en este mismo servidor).",
+    "invalidModel": "Indica el nombre del modelo, sin espacios.",
+    "keyRequired": "Una conexión por API necesita su clave.",
+    "noSecretKey": "El servidor no tiene MUNAY_SECRET_KEY: sin ella no se pueden guardar claves de API.",
+    "keyUnreadable": "No se puede leer la clave de API guardada (la llave del servidor cambió). Vuelve a escribirla en Administración.",
+    "invalidMessages": "El mensaje no es válido o es demasiado largo.",
+    "tooManyRequests": "Demasiados mensajes seguidos. Espera unos minutos.",
+    "invalidKey": "La clave de API no es válida o no tiene permiso.",
+    "modelNotFound": "El proveedor no encuentra ese modelo, o la dirección no es la correcta.",
+    "unreachable": "No se pudo conectar con la IA. Revisa la dirección y que el servicio esté encendido.",
+    "timeout": "La IA tardó demasiado en responder.",
+    "providerBusy": "El proveedor de IA está saturado o se alcanzó su límite de uso. Prueba más tarde.",
+    "providerError": "El proveedor de IA devolvió un error.",
+    "emptyReply": "La IA respondió vacío. Prueba de nuevo."
   }
 }

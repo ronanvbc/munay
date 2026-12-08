@@ -1,4 +1,5 @@
 import type { SqlConfig } from './config';
+import type { SecretBox } from './security/secrets';
 
 /** Opciones con las que se crea la aplicación (ver `index.ts`). */
 export interface AppOptions {
@@ -20,4 +21,6 @@ export interface AppOptions {
   secureCookies?: boolean;
   /** Munay está detrás de un proxy inverso en el mismo equipo (Caddy): ver http/clientIp.ts. */
   trustProxy?: boolean;
+  /** Cifra los secretos guardados en la base (MUNAY_SECRET_KEY). Sin ella no se guardan claves de API. */
+  secrets?: SecretBox | null;
 }

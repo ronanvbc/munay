@@ -100,6 +100,7 @@ describe('arquitectura: dependencias entre carpetas', () => {
 const FEATURE_DEPS: Record<string, string[]> = {
   access: [],
   admin: [],
+  agent: [],
   auth: [],
   comments: [],
   inbox: [],

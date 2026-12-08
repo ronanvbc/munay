@@ -23,7 +23,7 @@ export default defineConfig({
     defaultNS: 'common',
     // Claves que se eligen en tiempo de ejecución a partir de un dato (el código de error, la
     // prioridad, el estado de un issue, la pestaña…): el análisis estático no las ve.
-    preservePatterns: ['errors:*', 'common:priority.*', 'common:issueStatus.*', 'issues:myTasks.tabs.*'],
+    preservePatterns: ['errors:*', 'common:priority.*', 'common:issueStatus.*', 'issues:myTasks.tabs.*', 'agent:suggestions.*'],
     indentation: 2,
   },
   lint: {

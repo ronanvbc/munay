@@ -7,6 +7,7 @@ export type Route =
   | { page: 'inbox' }
   | { page: 'mis-tareas' }
   | { page: 'proyectos' }
+  | { page: 'agente' }
   | { page: 'vistas' }
   | { page: 'miembros' }
   | { page: 'grupo'; groupId: Id }
@@ -53,6 +54,7 @@ export function href(r: Route): string {
     case 'inbox':
     case 'mis-tareas':
     case 'proyectos':
+    case 'agente':
     case 'vistas':
     case 'miembros':
     case 'admin':

@@ -37,4 +37,10 @@ Seguridad: contraseñas con scrypt, sesión en cookie `HttpOnly` + `SameSite=Lax
 - **Imágenes verificadas**: el servidor comprueba la firma de los bytes; un archivo que no es la imagen que dice ser se rechaza (subida e importación).
 - **Adjuntos**: solo extensiones de una lista (PDF, Word, Excel, PowerPoint, CSV, TXT, ZIP, correos…; nunca `.exe`, `.html`, `.svg` ni `.js`), 25 MB como máximo, un PDF debe empezar por `%PDF-`. Se descargan como archivo (`Content-Disposition: attachment`) y el PDF se abre aislado (`sandbox`).
 - **Instalación inicial** a prueba de dos peticiones simultáneas; como máximo 8 conexiones en vivo por persona.
+- **Agente de IA**: solo los administradores lo configuran. La clave de API se guarda cifrada
+  (AES-256-GCM; la llave `MUNAY_SECRET_KEY` está en la configuración del servidor, no en la base, así
+  que una copia de seguridad robada no basta para leerla), nunca vuelve al navegador y no aparece en
+  la auditoría ni en los registros. El navegador no habla con la IA: munay hace de intermediario,
+  exige `https://` si hay clave (salvo `localhost`), no sigue redirecciones (la clave no puede acabar
+  en otro sitio) y limita cada persona a 30 mensajes cada 10 minutos.
 - Si cierras la pestaña con cambios aún sin enviar, el navegador te avisa.

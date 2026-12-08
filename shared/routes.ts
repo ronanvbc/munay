@@ -1,7 +1,7 @@
 /**
  * Direcciones legibles de Munay, compartidas por cliente y servidor.
  *
- *   /inbox · /mis-tareas · /proyectos · /vistas · /miembros · /admin
+ *   /inbox · /mis-tareas · /proyectos · /agente · /vistas · /miembros · /admin
  *   /grupo/GEN                      tablero de proyectos del grupo (GEN = clave del grupo)
  *   /grupo/GEN/tareas               todas las tareas del grupo
  *   /proyecto/portal-web-1a2b3c4d5e6f   nombre legible + 12 caracteres del id (único)
@@ -13,7 +13,7 @@
  */
 
 export type PathRoute =
-  | { page: 'inbox' | 'mis-tareas' | 'proyectos' | 'vistas' | 'miembros' | 'admin' }
+  | { page: 'inbox' | 'mis-tareas' | 'proyectos' | 'agente' | 'vistas' | 'miembros' | 'admin' }
   | { page: 'grupo'; key: string; tab: 'proyectos' | 'tareas' }
   | { page: 'proyecto'; short: string; tab?: ProjectTab }
   | { page: 'issue'; key: string; number: number }
@@ -27,7 +27,7 @@ export const PROJECT_TABS = ['actividades', 'issues', 'historial'] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 const isProjectTab = (s: string | undefined): s is ProjectTab => (PROJECT_TABS as readonly (string | undefined)[]).includes(s);
 
-const STATIC = new Set(['inbox', 'mis-tareas', 'proyectos', 'vistas', 'miembros', 'admin']);
+const STATIC = new Set(['inbox', 'mis-tareas', 'proyectos', 'agente', 'vistas', 'miembros', 'admin']);
 
 /** «Corregir el inicio de sesión» → «corregir-el-inicio-de-sesion». */
 export function slugify(s: string, fallback = 'sin-titulo'): string {

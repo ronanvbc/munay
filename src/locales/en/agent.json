@@ -1,0 +1,86 @@
+{
+  "conversation": "Conversation with the agent",
+  "speaker": {
+    "you": "You",
+    "agent": "Agent"
+  },
+  "intro": {
+    "title": "How can I help you with Munay?",
+    "body": "Ask me to create a project, prepare the weekly report or file an issue. I only work with what you see in Munay."
+  },
+  "suggestions": {
+    "label": "Suggestions",
+    "createProject": {
+      "title": "Create a project",
+      "prompt": "Create a project called "
+    },
+    "weeklyReport": {
+      "title": "Weekly report",
+      "prompt": "Prepare the weekly report for my projects"
+    },
+    "reportIssue": {
+      "title": "Report an issue",
+      "prompt": "File an issue: "
+    }
+  },
+  "composer": {
+    "label": "Message for the agent",
+    "placeholder": "Type what you need…",
+    "send": "Send",
+    "hint": "Enter to send · Shift + Enter for a new line"
+  },
+  "thinking": "Thinking…",
+  "status": {
+    "checking": "Checking the agent…",
+    "notConfiguredTitle": "The agent is not set up yet",
+    "notConfiguredAdmin": "Connect an AI through an API or a local AI in Administration.",
+    "notConfiguredMember": "Ask an administrator to set it up.",
+    "configure": "Set up the agent"
+  },
+  "settings": {
+    "tab": "AI agent",
+    "title": "AI agent",
+    "intro": "One configuration for the whole installation. Munay talks to the AI in the “OpenAI-compatible” format, which works with most providers and with local AIs.",
+    "kind": {
+      "label": "Connection",
+      "api": "API",
+      "local": "Local AI"
+    },
+    "kindHelp": {
+      "api": "A provider on the internet (OpenAI, Anthropic, OpenRouter…). It needs an API key.",
+      "local": "An AI on your computer or your server (Ollama, LM Studio). It needs no key and your data does not leave your server."
+    },
+    "provider": {
+      "label": "Provider",
+      "other": "Other (own address)"
+    },
+    "baseUrl": {
+      "label": "Address",
+      "help": "It usually ends in /v1. Munay calls it from the server, not from your browser."
+    },
+    "model": {
+      "label": "Model",
+      "placeholder": "Exact model name, as given by the provider"
+    },
+    "apiKey": {
+      "label": "API key",
+      "placeholder": "Paste the key here",
+      "saved": "A key ending in {{hint}} is stored. Leave this empty to keep it.",
+      "optional": "Optional: only if your local server asks for one.",
+      "remove": "Remove the stored key",
+      "stored": "It is stored encrypted on the server and never shown again."
+    },
+    "privacy": "With an API, the messages written to the agent are sent to that provider and count toward its billing. With a local AI nothing leaves your server.",
+    "noSecretKey": "The server has no MUNAY_SECRET_KEY, so it cannot store API keys. Add it to its configuration (generate one with openssl rand -base64 32) and restart munay.",
+    "notConfigured": "The agent is not set up yet.",
+    "lastUpdate": "Last updated: {{date}}",
+    "test": "Test connection",
+    "testing": "Testing…",
+    "testOk": "Connection works: the AI answered.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Settings saved.",
+    "disable": "Turn off the agent",
+    "disableConfirm": "Turn off the agent? The settings and the API key will be deleted."
+  }
+}

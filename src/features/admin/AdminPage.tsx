@@ -1,5 +1,6 @@
 import { Download, Pencil, Plus, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PALETTE } from '../../../shared/logic';
 import { can } from '../../../shared/permissions';
 import type { AdminOverview, AdminUser, Id } from '../../../shared/types';
@@ -13,13 +14,18 @@ import { useStore } from '../../lib/store';
 import { GroupBadge } from '../../components/GroupBadge';
 import { PageHeader } from '../../components/PageHeader';
 import { PasswordInput } from '../../components/PasswordInput';
+import { AgentSettings } from './AgentSettings';
 
-type Tab = 'usuarios' | 'grupos' | 'auditoria';
+type Tab = 'usuarios' | 'grupos' | 'auditoria' | 'agente';
+
+/** `/admin?seccion=agente` abre directamente esa pestaña (enlace desde la pantalla del agente). */
+const initialTab = (): Tab => (new URLSearchParams(location.search).get('seccion') === 'agente' ? 'agente' : 'usuarios');
 
 export function AdminPage() {
+  const { t: ta } = useTranslation('agent');
   const { me, data, setError } = useStore();
   const [overview, setOverview] = useState<AdminOverview | null>(null);
-  const [tab, setTab] = useState<Tab>('usuarios');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [editing, setEditing] = useState<AdminUser | 'nuevo' | null>(null);
   const [newGroup, setNewGroup] = useState(false);
 
@@ -58,6 +64,7 @@ export function AdminPage() {
               ['usuarios', `Usuarios ${overview.users.length}`],
               ['grupos', `Grupos ${overview.groups.length}`],
               ['auditoria', 'Auditoría'],
+              ['agente', ta(($) => $.settings.tab)],
             ] as [Tab, string][]
           ).map(([t, label]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
@@ -77,9 +84,12 @@ export function AdminPage() {
         )}
       </PageHeader>
       <div className="page-body">
-        <p className="notice">
-          Cada persona solo ve los grupos a los que pertenece. Los administradores ven y gestionan todos. El servidor aplica esta regla en cada petición.
-        </p>
+        {tab !== 'agente' && (
+          <p className="notice">
+            Cada persona solo ve los grupos a los que pertenece. Los administradores ven y gestionan todos. El servidor aplica esta regla en cada petición.
+          </p>
+        )}
+        {tab === 'agente' && <AgentSettings />}
 
         {tab === 'usuarios' && (
           <table className="table">

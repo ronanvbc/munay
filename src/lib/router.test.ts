@@ -45,6 +45,7 @@ describe('direcciones legibles', () => {
       { page: 'inbox' },
       { page: 'mis-tareas' },
       { page: 'proyectos' },
+      { page: 'agente' },
       { page: 'vistas' },
       { page: 'miembros' },
       { page: 'admin' },

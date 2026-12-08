@@ -3,6 +3,7 @@ import { isIP } from 'node:net';
 import sql from 'mssql';
 import { normalizeWorkspace } from '../../shared/logic';
 import { parseNotificationMessage, type NotificationMessage } from '../../shared/notify';
+import type { AgentKind } from '../../shared/agent';
 import { isLanguage, type Language } from '../../shared/languages';
 import type { AuditEntry, Id, Notification, NotificationKind, SavedView, User, Workspace } from '../../shared/types';
 import type { SqlConfig } from '../config';
@@ -142,6 +143,15 @@ function bind(request: sql.Request, params: Params) {
 function normalizeRow<T>(row: Record<string, unknown>): T {
   for (const key of Object.keys(row)) if (NUMERIC.has(key) && typeof row[key] === 'string') row[key] = Number(row[key]);
   return row as T;
+}
+
+export interface AgentSettingsRow {
+  kind: AgentKind;
+  base_url: string;
+  model: string;
+  api_key_sealed: string | null;
+  api_key_hint: string | null;
+  updated_at: number;
 }
 
 export const toUser = (u: UserRow): User => ({
@@ -412,6 +422,12 @@ export class Repo {
     return (await this.one<{ deleted: number }>('usp_attachment_delete_many', { ids: JSON.stringify(orphans) }))?.deleted ?? 0;
   }
   imageGroup = async (id: Id) => (await this.one<{ group_id: Id }>('usp_image_group', { id }))?.group_id;
+
+  // ── Agente de IA ──────────────────────────────────────────────────────────────
+  /** La configuración, con la clave de API tal como está guardada (cifrada). */
+  agentSettings = () => this.one<AgentSettingsRow>('usp_agent_settings_get');
+  saveAgentSettings = (s: AgentSettingsRow) => this.call('usp_agent_settings_save', { ...s });
+  deleteAgentSettings = () => this.call('usp_agent_settings_delete');
 
   // ── Notificaciones ────────────────────────────────────────────────────────────
   insertNotification = (n: {

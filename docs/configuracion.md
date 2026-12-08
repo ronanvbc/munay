@@ -23,6 +23,35 @@ Las variables definidas en el sistema tienen prioridad sobre los archivos, así 
 | `MUNAY_PORT` / `MUNAY_HOST` | `5174` / `127.0.0.1` | Dónde escucha Munay |
 | `MUNAY_SECURE_COOKIES` | — | `1` detrás de HTTPS |
 | `MUNAY_PURGE_ORPHAN_IMAGES` | — | `1` borra imágenes y adjuntos sin uso de más de un día (irreversible) |
+| `MUNAY_SECRET_KEY` | — | Llave (32 bytes en base64) que cifra los secretos guardados en la base: la clave de API del agente de IA. `openssl rand -base64 32`. Sin ella munay funciona, pero no guarda claves de API. **No la cambies**: con otra llave hay que volver a escribir la clave en Administración |
+
+## Agente de IA
+
+Se configura en **Administración → Agente de IA** (solo administradores), una vez para toda la
+instalación. Munay habla con la IA en el formato «compatible con OpenAI», así que basta con
+**dirección, modelo y, si hace falta, clave**:
+
+| Conexión | Dirección | Clave |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | Sí |
+| Anthropic (Claude) | `https://api.anthropic.com/v1` | Sí |
+| OpenRouter | `https://openrouter.ai/api/v1` | Sí |
+| Ollama (IA local) | `http://localhost:11434/v1` | No |
+| LM Studio (IA local) | `http://localhost:1234/v1` | No |
+
+- **«Probar conexión»** comprueba lo escrito en el formulario antes de guardarlo.
+- **La clave de API** viaja una vez al servidor, se guarda **cifrada** (AES-256-GCM con
+  `MUNAY_SECRET_KEY`, que vive en la configuración del servidor y no en la base) y nunca vuelve al
+  navegador: la pantalla solo muestra en qué termina. Con clave, la dirección debe ser `https://`
+  (salvo `localhost`). La auditoría registra los cambios, nunca la clave.
+- **El navegador nunca habla con la IA**: le escribe a munay y munay llama al proveedor. Por eso
+  una IA local tiene que estar donde **el servidor** de munay pueda alcanzarla (en el mismo
+  servidor, en producción).
+- **Privacidad:** con una API, lo que se escribe al agente se envía a ese proveedor. Con una IA
+  local no sale nada de tu servidor.
+- **Topes para no gastar de más:** 20 mensajes de contexto, 4 000 caracteres por mensaje, respuestas
+  de 1 024 tokens como máximo y 30 mensajes cada 10 minutos por persona.
+- Por ahora el agente solo conversa sobre Munay: todavía no lee ni cambia proyectos o issues.
 
 ## Producción
 

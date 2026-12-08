@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  Bot,
   ChevronDown,
   ChevronRight,
   CircleDot,
@@ -101,6 +102,7 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
           badge={totalProjects || undefined}
           quiet
         />
+        <NavItem to={{ page: 'agente' }} active={route.page === 'agente'} icon={<Bot size={16} />} label={t(($) => $.nav.agent)} />
         <NavItem
           to={{ page: 'vistas' }}
           active={route.page === 'vistas'}

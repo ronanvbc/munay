@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { SecretBox } from './security/secrets';
 
 /** Conexión a SQL Server. Se lee del entorno (o de un archivo `.env*`), nunca del código. */
 export interface SqlConfig {
@@ -84,6 +85,17 @@ export function migratorConfig(base: SqlConfig, env: NodeJS.ProcessEnv = process
   return user ? { ...base, user, password: env.MUNAY_SQL_MIGRATOR_PASSWORD ?? '' } : base;
 }
 
+/**
+ * Llave con la que se cifran los secretos guardados en la base (la clave de API del agente).
+ * null si no está definida: entonces no se pueden guardar claves. Una llave mal formada detiene el
+ * arranque, para no descubrir el problema al ir a usarla.
+ */
+export function secretBoxFromEnv(env: NodeJS.ProcessEnv = process.env): SecretBox | null {
+  if (env === process.env) loadEnv();
+  const raw = env.MUNAY_SECRET_KEY?.trim();
+  return raw ? SecretBox.fromBase64(raw) : null;
+}
+
 const ADMIN_LOGINS = new Set(['sa', 'admin', 'administrator', 'root']);
 
 /** SQL Server en el mismo equipo (`localhost`, `127.0.0.1,1433`, `.\\SQLEXPRESS`…): la conexión no sale de él. */
@@ -118,6 +130,8 @@ export function productionReview(c: SqlConfig, env: NodeJS.ProcessEnv = process.
     warnings.push(
       'MUNAY_TRUST_PROXY no es 1: detrás del proxy HTTPS todas las peticiones parecen venir de 127.0.0.1 y el bloqueo de intentos de inicio de sesión afectaría a todos a la vez.',
     );
+  if (!env.MUNAY_SECRET_KEY?.trim())
+    warnings.push('MUNAY_SECRET_KEY no está definida: no se podrá guardar la clave de API del agente de IA. Genera una con: openssl rand -base64 32');
   if (env.MUNAY_PURGE_ORPHAN_IMAGES === '1') warnings.push('MUNAY_PURGE_ORPHAN_IMAGES=1 borra imágenes de forma irreversible: ten copias de seguridad.');
 
   return { errors, warnings };

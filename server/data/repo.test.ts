@@ -24,7 +24,18 @@ describe('scripts de base de datos', () => {
 
   it('las versionadas van primero y en orden; las repetibles después', () => {
     const scripts = readScripts();
-    expect(scripts.filter((s) => s.kind === 'versioned').map((s) => s.key)).toEqual(['V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008', 'V009']);
+    expect(scripts.filter((s) => s.kind === 'versioned').map((s) => s.key)).toEqual([
+      'V001',
+      'V002',
+      'V003',
+      'V004',
+      'V005',
+      'V006',
+      'V007',
+      'V008',
+      'V009',
+      'V010',
+    ]);
     expect(scripts.filter((s) => s.kind === 'repeatable').map((s) => s.file)).toEqual([
       'programmable/10_vistas.sql',
       'programmable/20_usuarios.sql',
@@ -32,6 +43,7 @@ describe('scripts de base de datos', () => {
       'programmable/40_actividad.sql',
       'programmable/50_adjuntos.sql',
       'programmable/60_espacio_trabajo.sql',
+      'programmable/70_agente.sql',
     ]);
   });
 });

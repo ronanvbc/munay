@@ -59,6 +59,8 @@ describe('título de la pestaña', () => {
   it('páginas del espacio de trabajo y tareas de un grupo', () => {
     expect(pageTitle({ page: 'proyectos' }, data(), es)).toBe('Proyectos · Munay');
     expect(pageTitle({ page: 'vistas' }, data(), es)).toBe('Vistas · Munay');
+    expect(pageTitle({ page: 'agente' }, data(), es)).toBe('Agente · Munay');
+    expect(pageTitle({ page: 'agente' }, data(), en)).toBe('Agent · Munay');
     expect(pageTitle({ page: 'miembros' }, data(1), es)).toBe('(1) Miembros · Munay');
     expect(pageTitle({ page: 'grupo-tareas', groupId: 'g1' }, data(), es)).toBe('Tareas · General · Munay');
   });

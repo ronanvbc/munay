@@ -1,0 +1,86 @@
+{
+  "conversation": "Conversación con el agente",
+  "speaker": {
+    "you": "Tú",
+    "agent": "Agente"
+  },
+  "intro": {
+    "title": "¿En qué te ayudo con Munay?",
+    "body": "Pídeme que cree un proyecto, prepare el reporte semanal o registre una issue. Solo trabajo con lo que ves en Munay."
+  },
+  "suggestions": {
+    "label": "Sugerencias",
+    "createProject": {
+      "title": "Crear un proyecto",
+      "prompt": "Crea un proyecto llamado "
+    },
+    "weeklyReport": {
+      "title": "Reporte semanal",
+      "prompt": "Prepara el reporte semanal de mis proyectos"
+    },
+    "reportIssue": {
+      "title": "Reportar una issue",
+      "prompt": "Reporta una issue: "
+    }
+  },
+  "composer": {
+    "label": "Mensaje para el agente",
+    "placeholder": "Escribe qué necesitas…",
+    "send": "Enviar",
+    "hint": "Enter para enviar · Mayús + Enter para una línea nueva"
+  },
+  "thinking": "Pensando…",
+  "status": {
+    "checking": "Comprobando el agente…",
+    "notConfiguredTitle": "El agente aún no está configurado",
+    "notConfiguredAdmin": "Conecta una IA por API o una IA local en Administración.",
+    "notConfiguredMember": "Pide a un administrador que lo configure.",
+    "configure": "Configurar el agente"
+  },
+  "settings": {
+    "tab": "Agente de IA",
+    "title": "Agente de IA",
+    "intro": "Una sola configuración para toda la instalación. Munay habla con la IA en el formato «compatible con OpenAI»: sirve para la mayoría de proveedores y para las IA locales.",
+    "kind": {
+      "label": "Conexión",
+      "api": "API",
+      "local": "IA local"
+    },
+    "kindHelp": {
+      "api": "Un proveedor en internet (OpenAI, Anthropic, OpenRouter…). Necesita una clave de API.",
+      "local": "Una IA en tu equipo o en tu servidor (Ollama, LM Studio). No necesita clave y los datos no salen de tu servidor."
+    },
+    "provider": {
+      "label": "Proveedor",
+      "other": "Otro (dirección propia)"
+    },
+    "baseUrl": {
+      "label": "Dirección",
+      "help": "Suele terminar en /v1. Munay la llama desde el servidor, no desde tu navegador."
+    },
+    "model": {
+      "label": "Modelo",
+      "placeholder": "Nombre exacto del modelo según el proveedor"
+    },
+    "apiKey": {
+      "label": "Clave de API",
+      "placeholder": "Pega aquí la clave",
+      "saved": "Hay una clave guardada que termina en {{hint}}. Déjalo vacío para conservarla.",
+      "optional": "Opcional: solo si tu servidor local la pide.",
+      "remove": "Quitar la clave guardada",
+      "stored": "Se guarda cifrada en el servidor y nunca vuelve a mostrarse."
+    },
+    "privacy": "Con una API, los mensajes que se escriben al agente se envían a ese proveedor y cuentan para su facturación. Con una IA local no sale nada de tu servidor.",
+    "noSecretKey": "El servidor no tiene MUNAY_SECRET_KEY, así que no puede guardar claves de API. Añádela a su configuración (genera una con openssl rand -base64 32) y reinicia munay.",
+    "notConfigured": "El agente todavía no está configurado.",
+    "lastUpdate": "Última actualización: {{date}}",
+    "test": "Probar conexión",
+    "testing": "Probando…",
+    "testOk": "Conexión correcta: la IA respondió.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Configuración guardada.",
+    "disable": "Desactivar el agente",
+    "disableConfirm": "¿Desactivar el agente? Se borran la configuración y la clave de API."
+  }
+}

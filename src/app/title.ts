@@ -40,6 +40,9 @@ export function pageTitle(route: Route, data: TitleData, language: Language): st
     case 'proyectos':
       parts = [t(($) => $.nav.projects)];
       break;
+    case 'agente':
+      parts = [t(($) => $.nav.agent)];
+      break;
     case 'vistas':
       parts = [t(($) => $.nav.views)];
       break;

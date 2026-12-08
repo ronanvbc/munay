@@ -23,6 +23,23 @@ export const ERROR_CODES = [
   'auth.invalidLanguage',
   'password.tooShort',
   'password.tooLong',
+  'agent.notConfigured',
+  'agent.invalidSettings',
+  'agent.invalidUrl',
+  'agent.insecureUrl',
+  'agent.invalidModel',
+  'agent.keyRequired',
+  'agent.noSecretKey',
+  'agent.keyUnreadable',
+  'agent.invalidMessages',
+  'agent.tooManyRequests',
+  'agent.invalidKey',
+  'agent.modelNotFound',
+  'agent.unreachable',
+  'agent.timeout',
+  'agent.providerBusy',
+  'agent.providerError',
+  'agent.emptyReply',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

@@ -19,5 +19,24 @@
   "password": {
     "tooShort": "The password must be at least 8 characters long.",
     "tooLong": "The password is too long."
+  },
+  "agent": {
+    "notConfigured": "The agent is not set up yet.",
+    "invalidSettings": "The agent settings are not valid.",
+    "invalidUrl": "Invalid address: it must start with http:// or https:// (for example, http://localhost:11434/v1).",
+    "insecureUrl": "With an API key the address must use https:// (unless the AI runs on this same server).",
+    "invalidModel": "Enter the model name, without spaces.",
+    "keyRequired": "An API connection needs its key.",
+    "noSecretKey": "The server has no MUNAY_SECRET_KEY: without it API keys cannot be stored.",
+    "keyUnreadable": "The stored API key cannot be read (the server key changed). Enter it again in Administration.",
+    "invalidMessages": "The message is not valid or is too long.",
+    "tooManyRequests": "Too many messages in a row. Wait a few minutes.",
+    "invalidKey": "The API key is not valid or lacks permission.",
+    "modelNotFound": "The provider cannot find that model, or the address is wrong.",
+    "unreachable": "Could not connect to the AI. Check the address and that the service is running.",
+    "timeout": "The AI took too long to answer.",
+    "providerBusy": "The AI provider is overloaded or its usage limit was reached. Try again later.",
+    "providerError": "The AI provider returned an error.",
+    "emptyReply": "The AI returned an empty answer. Try again."
   }
 }

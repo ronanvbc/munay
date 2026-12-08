@@ -22,6 +22,7 @@ import { readPref, writePref } from '../lib/prefs';
 import { ViewPage } from '../features/views/ViewPage';
 import { GroupIssuesPage } from '../features/groups/GroupIssuesPage';
 import { MembersPage } from '../features/members/MembersPage';
+import { AgentPage } from '../features/agent/AgentPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { ViewsPage } from '../features/views/ViewsPage';
 import { NoAccessPage } from '../features/access/NoAccessPage';
@@ -167,6 +168,7 @@ function App() {
         {route.page === 'vista' && <ViewPage viewId={route.viewId} />}
         {route.page === 'admin' && <AdminPage />}
         {route.page === 'proyectos' && <ProjectsPage />}
+        {route.page === 'agente' && <AgentPage />}
         {route.page === 'vistas' && <ViewsPage />}
         {route.page === 'miembros' && <MembersPage />}
         {route.page === 'grupo-tareas' && <GroupIssuesPage groupId={route.groupId} />}

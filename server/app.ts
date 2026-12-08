@@ -5,6 +5,7 @@ import { cookies, type RouteDef } from './http/request';
 import { createHttpServer } from './http/router';
 import { accessRoutes } from './modules/access/routes';
 import { adminRoutes } from './modules/admin/routes';
+import { agentRoutes } from './modules/agent/routes';
 import { authRoutes } from './modules/auth/routes';
 import { COOKIE } from './modules/auth/session';
 import { assignMissingGroupKeys, createContext } from './modules/context';
@@ -34,7 +35,15 @@ export async function createApp(opts: AppOptions) {
     maintenanceMs > 0 ? setInterval(() => void maintenance().catch((e: unknown) => console.error('Mantenimiento fallido', e)), maintenanceMs) : undefined;
   maintenanceTimer?.unref();
 
-  const routes: RouteDef[] = [...authRoutes(app), ...eventRoutes(app), ...groupRoutes(app), ...fileRoutes(app), ...accessRoutes(app), ...adminRoutes(app)];
+  const routes: RouteDef[] = [
+    ...authRoutes(app),
+    ...eventRoutes(app),
+    ...groupRoutes(app),
+    ...fileRoutes(app),
+    ...accessRoutes(app),
+    ...adminRoutes(app),
+    ...agentRoutes(app),
+  ];
 
   const server = createHttpServer({
     routes,

@@ -10,14 +10,16 @@ db/
 │   ├── V006__fechas_de_proyecto.sql   (fecha de inicio y de fin, opcionales)
 │   ├── V007__miembros_de_proyecto.sql (quién ve cada proyecto)
 │   ├── V008__idioma_de_usuario.sql    (idioma de la interfaz de cada persona)
-│   └── V009__avisos_traducibles.sql   (los avisos guardan qué pasó, no la frase)
+│   ├── V009__avisos_traducibles.sql   (los avisos guardan qué pasó, no la frase)
+│   └── V010__agente_ia.sql            (configuración del agente de IA, clave cifrada)
 └── programmable/    REPETIBLES: vistas y procedimientos (CREATE OR ALTER). Se reaplican al cambiar.
     ├── 10_vistas.sql          (incluye vw_projects, vw_issues, vw_history para seguimiento)
     ├── 20_usuarios.sql
     ├── 30_grupos.sql
     ├── 40_actividad.sql
     ├── 50_adjuntos.sql
-    └── 60_espacio_trabajo.sql (usp_workspace_get / usp_workspace_save)
+    ├── 60_espacio_trabajo.sql (usp_workspace_get / usp_workspace_save)
+    └── 70_agente.sql          (configuración del agente de IA)
 ```
 
 **Modelo relacional (V005).** Cada entidad tiene su tabla y sus claves foráneas (49 en total):
