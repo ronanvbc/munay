@@ -4,6 +4,7 @@ import sql from 'mssql';
 import { normalizeWorkspace } from '../../shared/logic';
 import { parseNotificationMessage, type NotificationMessage } from '../../shared/notify';
 import type { AgentKind } from '../../shared/agent';
+import type { QaFramework, QaRepo, QaRepoInput } from '../../shared/qa';
 import { isLanguage, type Language } from '../../shared/languages';
 import type { AuditEntry, Id, Notification, NotificationKind, SavedView, User, Workspace } from '../../shared/types';
 import type { SqlConfig } from '../config';
@@ -153,6 +154,32 @@ export interface AgentSettingsRow {
   api_key_hint: string | null;
   updated_at: number;
 }
+
+export interface QaRepoRow {
+  group_id: Id;
+  id: Id;
+  name: string;
+  url: string;
+  branch: string;
+  framework: QaFramework;
+  instructions: string;
+  created_by: Id | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export const toQaRepo = (r: QaRepoRow): QaRepo => ({
+  id: r.id,
+  groupId: r.group_id,
+  name: r.name,
+  url: r.url,
+  branch: r.branch,
+  framework: r.framework,
+  instructions: r.instructions,
+  createdBy: r.created_by,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
 
 export const toUser = (u: UserRow): User => ({
   id: u.id,
@@ -428,6 +455,14 @@ export class Repo {
   agentSettings = () => this.one<AgentSettingsRow>('usp_agent_settings_get');
   saveAgentSettings = (s: AgentSettingsRow) => this.call('usp_agent_settings_save', { ...s });
   deleteAgentSettings = () => this.call('usp_agent_settings_delete');
+
+  // ── Automatización QA ─────────────────────────────────────────────────────────
+  qaRepos = (groupIds: Id[]) => this.call<QaRepoRow>('usp_qa_repo_list', { group_ids: JSON.stringify(groupIds) });
+  qaRepo = (id: Id) => this.one<QaRepoRow>('usp_qa_repo_get', { id });
+  insertQaRepo = (r: { groupId: Id; id: Id; input: QaRepoInput; createdBy: Id; now: number }) =>
+    this.call('usp_qa_repo_insert', { group_id: r.groupId, id: r.id, ...r.input, created_by: r.createdBy, now: r.now });
+  updateQaRepo = (id: Id, input: QaRepoInput, now: number) => this.call('usp_qa_repo_update', { id, ...input, now });
+  deleteQaRepo = (id: Id) => this.call('usp_qa_repo_delete', { id });
 
   // ── Notificaciones ────────────────────────────────────────────────────────────
   insertNotification = (n: {

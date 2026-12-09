@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { apply, type Action } from '../../shared/logic';
+import type { QaRepo, QaRepoInput } from '../../shared/qa';
 import type { Bootstrap, GroupData, Id, SavedView, User, Workspace } from '../../shared/types';
 import { ApiError, api, errorMessage } from './api';
 import { newId } from './format';
@@ -16,6 +17,9 @@ interface StoreValue {
   reload: () => Promise<void>;
   saveViews: (views: SavedView[]) => Promise<void>;
   markRead: (ids: Id[] | null) => Promise<void>;
+  /** Registra (sin `id`) o cambia un repositorio de automatización QA. Lanza el error del servidor. */
+  saveQaRepo: (input: QaRepoInput & { groupId: Id }, id?: Id) => Promise<QaRepo>;
+  deleteQaRepo: (id: Id) => Promise<void>;
   logout: () => Promise<void>;
   saving: boolean;
   /** The queue is stalled on a network/server problem and will retry by itself. */
@@ -250,6 +254,25 @@ export function StoreProvider({ children, onLoggedOut }: { children: ReactNode; 
         } catch (e) {
           setError(errorMessage(e));
         }
+      },
+      saveQaRepo: async (input, id) => {
+        const res = id
+          ? await api.patch<{ repo: QaRepo; seq?: number }>(`/api/qa/repos/${encodeURIComponent(id)}`, input)
+          : await api.post<{ repo: QaRepo; seq?: number }>('/api/qa/repos', input);
+        acceptSeq(res.seq);
+        setData(
+          (d) =>
+            d && {
+              ...d,
+              qaRepos: [...d.qaRepos.filter((r) => r.id !== res.repo.id), res.repo].sort((a, b) => a.name.localeCompare(b.name) || a.createdAt - b.createdAt),
+            },
+        );
+        return res.repo;
+      },
+      deleteQaRepo: async (id) => {
+        const res = await api.del<{ ok: boolean; seq?: number }>(`/api/qa/repos/${encodeURIComponent(id)}`);
+        acceptSeq(res.seq);
+        setData((d) => d && { ...d, qaRepos: d.qaRepos.filter((r) => r.id !== id) });
       },
       logout: async () => {
         await api.post('/api/logout').catch(() => undefined);

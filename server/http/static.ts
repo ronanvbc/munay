@@ -15,7 +15,7 @@ const STATIC_TYPES: Record<string, string> = {
 };
 
 const APP_CSP =
-  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 /**
  * Sirve la web compilada (`dist/`). Cualquier ruta que no sea un archivo devuelve `index.html`

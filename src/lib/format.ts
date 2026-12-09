@@ -20,9 +20,12 @@ function perLanguage<T>(make: (language: string) => T): () => T {
 const dateTime = perLanguage((l) => new Intl.DateTimeFormat(l, { dateStyle: 'medium', timeStyle: 'short' }));
 const shortDate = perLanguage((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short' }));
 const relative = perLanguage((l) => new Intl.RelativeTimeFormat(l, { numeric: 'auto' }));
+const orList = perLanguage((l) => new Intl.ListFormat(l, { type: 'disjunction' }));
 
 export const formatDateTime = (ts: number) => dateTime().format(ts);
 export const formatShortDate = (ts: number) => shortDate().format(ts);
+/** «Ana, Beto o Carla» en el idioma de la interfaz. */
+export const formatOrList = (items: string[]) => orList().format(items);
 
 export function formatRelative(ts: number, now = Date.now()): string {
   const seconds = Math.round((ts - now) / 1000);
@@ -49,6 +52,29 @@ export function formatDay(iso: string, now = new Date()): string {
   const date = new Date(y, m - 1, d);
   return (y === now.getFullYear() ? dayMonth : dayMonthYear)().format(date);
 }
+
+const dayWord = perLanguage((l) => new Intl.RelativeTimeFormat(l, { numeric: 'auto' }));
+const percent = perLanguage((l) => new Intl.NumberFormat(l, { style: 'percent', maximumFractionDigits: 0 }));
+
+/** Fecha de entrega: «Hoy», «Mañana», «Ayer» o, si no, «15 dic». */
+export function formatDueDay(iso: string, now = new Date()): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const days = Math.round((new Date(y, m - 1, d).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86_400_000);
+  if (Math.abs(days) > 1) return formatDay(iso, now);
+  const word = dayWord().format(days, 'day');
+  return word.charAt(0).toLocaleUpperCase() + word.slice(1);
+}
+
+/** 0.6 → «60 %» (o «60%», según el idioma). */
+/** Duración como reloj: `0:07`, `2:05`, `1:02:05`. */
+export function formatDuration(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+export const formatPercent = (fraction: number) => percent().format(fraction);
 
 export function slugify(s: string): string {
   return (

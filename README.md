@@ -5,6 +5,7 @@
 **Gestión de proyectos para equipos que quieren tener sus datos en su propio servidor.**
 Tablero kanban, issues, actividades, fechas, comentarios e historial completo de cada cambio, con
 permisos por grupo y por proyecto. En español, en tiempo real y sin suscripciones.
+Además, **ejecuta tus pruebas de Karate desde la web**, en tu propio equipo.
 
 ![Tablero de proyectos de Munay](docs/img/tablero.png)
 
@@ -22,6 +23,7 @@ permisos por grupo y por proyecto. En español, en tiempo real y sin suscripcion
 - Issues numeradas (`GEN-12`), actividades con responsable y fecha límite, y pestañas propias en cada
   proyecto («Diseños», «Riesgos»…).
 - Plantillas de proyecto y de issue (reporte de bug, caso de prueba fallido, plan de pruebas…).
+- **Automatización QA** con Karate: ver la sección siguiente.
 
 **Colaborar**
 - Los cambios llegan **en tiempo real** a todos los que miran el mismo grupo.
@@ -41,6 +43,30 @@ permisos por grupo y por proyecto. En español, en tiempo real y sin suscripcion
 | Página de un proyecto | Tema claro |
 |---|---|
 | ![Proyecto con lead, miembros, fechas y progreso](docs/img/proyecto.png) | ![Tablero en tema claro](docs/img/tablero-claro.png) |
+
+## Automatización QA con Karate
+
+Registra los repositorios de pruebas de tu equipo y ejecútalos desde Munay, sin abrir ningún editor.
+
+| Qué | Cómo |
+|---|---|
+| **Catálogo** | Carpetas, features, escenarios, tags, runners y ambientes de **tu** copia local, detectados solos (Maven o Gradle, sin estructura fija). |
+| **Qué corre y dónde** | Eliges ambiente y runner, y cada escenario se marca ✔ o ⊘ con el motivo (`@env`, `@envnot`, `@ignore`, filtro de tags del runner). |
+| **Ejecutar** | Un botón lanza runner, feature o escenario; ves la salida en vivo, el resumen, qué falló y el reporte HTML. |
+| **Configuración local** | Rellenas tu `local.properties` / `.env` desde su plantilla. Las contraseñas no se vuelven a mostrar. |
+
+**Primeros pasos**
+
+1. En **Automatización QA**, registra el repositorio (URL, rama y framework).
+2. En su página, descarga el agente `munay-qa.mjs` (necesita Node.js 22+) y ábrelo con el comando que te da la web.
+3. Escribe el código de enlace que muestra la terminal y la ruta de tu copia clonada.
+
+**Seguro por diseño:** el agente corre en tu equipo y solo atiende a tu Munay. Tus archivos, tus
+credenciales y la salida de las pruebas no pasan por el servidor. La web no envía comandos: solo
+indica qué ejecutar, y el agente lo valida.
+
+Si tu proyecto no sigue lo habitual, un `munay-qa.json` opcional ajusta lo detectado. Playwright está
+en construcción. Detalle en [docs/automatizacion-qa.md](docs/automatizacion-qa.md).
 
 ## Instalación en tu servidor
 
@@ -75,11 +101,13 @@ cuenta de administrador; desde «Administración» se crean los grupos y las per
 ## Cómo está hecho
 
 React 19 + TypeScript en el navegador, Node.js en el servidor y SQL Server con todo el acceso a datos
-en procedimientos almacenados. Solo 6 dependencias en producción y 240+ pruebas automáticas.
+en procedimientos almacenados. Solo 6 dependencias en producción y 390+ pruebas automáticas. El agente
+local de Karate es un solo archivo de Node.js, sin dependencias.
 
 | Documento | Contenido |
 |---|---|
 | [Funciones en detalle](docs/funciones.md) | Todo lo que hace la aplicación, pantalla por pantalla |
+| [Automatización QA](docs/automatizacion-qa.md) | Karate: agente local, catálogo, qué corre y dónde, ejecutar, `local.properties`, `munay-qa.json` |
 | [Seguridad y permisos](docs/seguridad-y-permisos.md) | Grupos, proyectos privados, sesiones, adjuntos, intentos de acceso |
 | [Desarrollo](docs/desarrollo.md) | Comandos, estructura del código, reglas de arquitectura y calidad |
 | [Base de datos](docs/base-de-datos.md) | Esquema, migraciones y cómo hacer un cambio |

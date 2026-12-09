@@ -38,5 +38,16 @@
     "providerBusy": "El proveedor de IA está saturado o se alcanzó su límite de uso. Prueba más tarde.",
     "providerError": "El proveedor de IA devolvió un error.",
     "emptyReply": "La IA respondió vacío. Prueba de nuevo."
+  },
+  "qa": {
+    "invalidName": "Indica el nombre del repositorio (hasta 120 caracteres).",
+    "invalidUrl": "Dirección no válida. Usa https://servidor/ruta, ssh://… o git@servidor:ruta, sin usuario ni contraseña dentro.",
+    "invalidBranch": "Rama no válida: sin espacios ni símbolos, y que no empiece por «-».",
+    "invalidFramework": "Elige un framework de la lista.",
+    "frameworkNotReady": "Ese framework todavía está en construcción.",
+    "invalidInstructions": "Las instrucciones son demasiado largas.",
+    "notFound": "Ese repositorio no existe o no tienes acceso.",
+    "notAllowed": "Solo quien registró el repositorio o un administrador puede cambiarlo.",
+    "agentMissing": "El agente no está disponible en este servidor. Pide a quien lo administra que compile Munay de nuevo."
   }
 }

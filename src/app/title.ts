@@ -9,7 +9,7 @@ const MAX = 60;
 const clip = (s: string) => (s.length > MAX ? `${s.slice(0, MAX - 1).trimEnd()}…` : s);
 
 /** Datos mínimos que necesita el título (así se puede probar sin montar la app). */
-type TitleData = Pick<Bootstrap, 'groups' | 'views' | 'notifications'>;
+type TitleData = Pick<Bootstrap, 'groups' | 'views' | 'notifications' | 'qaRepos'>;
 
 const appName = (language: Language) => i18next.getFixedT(language, 'common')(($) => $.appName);
 
@@ -43,6 +43,14 @@ export function pageTitle(route: Route, data: TitleData, language: Language): st
     case 'agente':
       parts = [t(($) => $.nav.agent)];
       break;
+    case 'automatizacion-qa':
+      parts = [t(($) => $.nav.qa)];
+      break;
+    case 'qa-repo': {
+      const repo = data.qaRepos.find((r) => r.id === route.repoId);
+      parts = [repo ? clip(repo.name) : t(($) => $.title.qaRepo), t(($) => $.nav.qa)];
+      break;
+    }
     case 'vistas':
       parts = [t(($) => $.nav.views)];
       break;

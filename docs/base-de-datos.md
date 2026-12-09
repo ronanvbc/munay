@@ -11,7 +11,8 @@ db/
 │   ├── V007__miembros_de_proyecto.sql (quién ve cada proyecto)
 │   ├── V008__idioma_de_usuario.sql    (idioma de la interfaz de cada persona)
 │   ├── V009__avisos_traducibles.sql   (los avisos guardan qué pasó, no la frase)
-│   └── V010__agente_ia.sql            (configuración del agente de IA, clave cifrada)
+│   ├── V010__agente_ia.sql            (configuración del agente de IA, clave cifrada)
+│   └── V011__automatizacion_qa.sql    (repositorios de pruebas automatizadas de cada grupo)
 └── programmable/    REPETIBLES: vistas y procedimientos (CREATE OR ALTER). Se reaplican al cambiar.
     ├── 10_vistas.sql          (incluye vw_projects, vw_issues, vw_history para seguimiento)
     ├── 20_usuarios.sql
@@ -19,7 +20,8 @@ db/
     ├── 40_actividad.sql
     ├── 50_adjuntos.sql
     ├── 60_espacio_trabajo.sql (usp_workspace_get / usp_workspace_save)
-    └── 70_agente.sql          (configuración del agente de IA)
+    ├── 70_agente.sql          (configuración del agente de IA)
+    └── 80_automatizacion_qa.sql (repositorios de automatización QA)
 ```
 
 **Modelo relacional (V005).** Cada entidad tiene su tabla y sus claves foráneas (49 en total):
@@ -31,6 +33,7 @@ groups_ ─┬─ workflow_states ── projects ─┬─ issues ─┬─ iss
          ├─ memberships ── users         ├─ activities ── activity_images
          ├─ images / attachments         ├─ sections ── section_images
          ├─ notifications                ├─ comments ─┬─ comment_mentions ── users
+         ├─ qa_repos (repositorios de pruebas; los borra usp_group_delete con el grupo)
          └─ history ─────────────────────┘            └─ comment_reactions ── users
 users ── creador / responsable / quién eliminó (projects, issues), autor (comments), actor (history, audit)
 ```
@@ -56,7 +59,7 @@ npm run schema:update    # crea la base si no existe y aplica lo pendiente
 `npm run dev` y `npm start` hacen lo mismo al arrancar (desactívalo con `MUNAY_AUTO_MIGRATE=0`). Por eso, en un servidor nuevo basta con configurar `.env.production` y ejecutar `npm start`: se crean la base, las tablas, las vistas y los procedimientos.
 
 **Cómo hacer un cambio**
-- Nueva columna, tabla o índice → archivo nuevo con el siguiente número (hoy sería `db/migrations/V008__descripcion.sql`). Nunca edites uno ya aplicado: `schema:update` lo detecta (por checksum) y se detiene.
+- Nueva columna, tabla o índice → archivo nuevo con el siguiente número (hoy sería `db/migrations/V012__descripcion.sql`). Nunca edites uno ya aplicado: `schema:update` lo detecta (por checksum) y se detiene.
 - Cambiar o añadir un procedimiento o vista → edita o añade un archivo en `db/programmable/` y llámalo desde `repo.ts`.
 
 **Datos.** El esquema viaja con el código; **los datos no**. Una base nueva empieza vacía y pide crear el administrador. Para llevar datos de un servidor a otro, haz un backup (`.bak`) y restáuralo en el destino, y después ejecuta `npm run schema:update`.

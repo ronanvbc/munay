@@ -21,6 +21,8 @@ export interface AppOptions {
   secureCookies?: boolean;
   /** Munay está detrás de un proxy inverso en el mismo equipo (Caddy): ver http/clientIp.ts. */
   trustProxy?: boolean;
+  /** Agente local de Automatización QA que se ofrece para descargar (dist-agent/munay-qa.mjs). */
+  qaAgentFile?: string;
   /** Cifra los secretos guardados en la base (MUNAY_SECRET_KEY). Sin ella no se guardan claves de API. */
   secrets?: SecretBox | null;
 }

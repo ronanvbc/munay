@@ -51,6 +51,32 @@
 .popover-check {
   color: var(--accent);
 }
+/* Casilla de los selectores múltiples (filtros, miembros, etiquetas). */
+.popover-checkbox {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  color: #fff;
+}
+.popover-checkbox-on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.popover-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 4px 4px 0 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
 .popover-empty {
   padding: 10px;
   color: var(--text-3);

@@ -2,7 +2,10 @@
   "picker": {
     "search": "Search…",
     "searchLabel": "{{label}}: search",
-    "noResults": "No results"
+    "noResults": "No results",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear selection"
   },
   "priority": {
     "label": "Priority"
@@ -29,12 +32,11 @@
   "filters": {
     "searchPlaceholder": "Filter…",
     "searchLabel": "Filter by text",
+    "clearText": "Clear text",
     "byAssignee": "Filter by assignee",
     "byPriority": "Filter by priority",
     "byLabel": "Filter by label",
-    "anyone": "Anyone",
     "mine": "Assigned to me",
-    "all": "All",
     "assignee": "Assignee",
     "priority": "Priority",
     "label": "Label",

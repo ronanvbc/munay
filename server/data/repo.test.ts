@@ -35,6 +35,7 @@ describe('scripts de base de datos', () => {
       'V008',
       'V009',
       'V010',
+      'V011',
     ]);
     expect(scripts.filter((s) => s.kind === 'repeatable').map((s) => s.file)).toEqual([
       'programmable/10_vistas.sql',
@@ -44,6 +45,7 @@ describe('scripts de base de datos', () => {
       'programmable/50_adjuntos.sql',
       'programmable/60_espacio_trabajo.sql',
       'programmable/70_agente.sql',
+      'programmable/80_automatizacion_qa.sql',
     ]);
   });
 });

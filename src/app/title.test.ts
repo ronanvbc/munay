@@ -29,6 +29,7 @@ const data = (unread = 0): Data =>
       },
     ],
     views: [{ id: 'v1', name: 'Urgentes' }],
+    qaRepos: [{ id: 'r1', name: 'Pruebas de la API' }],
     notifications: [...Array(unread)].map((_, i) => ({ id: `n${i}`, readAt: null })).concat([{ id: 'leida', readAt: 1 } as never]),
   }) as unknown as Data;
 
@@ -61,6 +62,10 @@ describe('título de la pestaña', () => {
     expect(pageTitle({ page: 'vistas' }, data(), es)).toBe('Vistas · Munay');
     expect(pageTitle({ page: 'agente' }, data(), es)).toBe('Agente · Munay');
     expect(pageTitle({ page: 'agente' }, data(), en)).toBe('Agent · Munay');
+    expect(pageTitle({ page: 'automatizacion-qa' }, data(), es)).toBe('Automatización QA · Munay');
+    expect(pageTitle({ page: 'automatizacion-qa' }, data(), en)).toBe('QA automation · Munay');
+    expect(pageTitle({ page: 'qa-repo', repoId: 'r1' }, data(), es)).toBe('Pruebas de la API · Automatización QA · Munay');
+    expect(pageTitle({ page: 'qa-repo', repoId: 'borrado' }, data(), es)).toBe('Repositorio · Automatización QA · Munay');
     expect(pageTitle({ page: 'miembros' }, data(1), es)).toBe('(1) Miembros · Munay');
     expect(pageTitle({ page: 'grupo-tareas', groupId: 'g1' }, data(), es)).toBe('Tareas · General · Munay');
   });

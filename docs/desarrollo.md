@@ -83,6 +83,7 @@ munay/
 │  │  ├─ templates/   plantillas: panel, selector, «Guardar como plantilla»
 │  │  ├─ views/       vistas guardadas
 │  │  ├─ comments/    comentarios
+│  │  ├─ qa/          Automatización QA: repositorios de pruebas, su página y su formulario
 │  │  ├─ members/  admin/  access/ («Sin acceso»)
 │  ├─ components/     interfaz reutilizable sin pantalla propia (menús, selectores, modal,
 │  │  │               cabecera de página…); content/ = texto enriquecido, imágenes, visor y adjuntos
@@ -107,23 +108,29 @@ munay/
 │  │  ├─ access/      «Solicitar acceso»
 │  │  ├─ events/      tiempo real (SSE) y presencia
 │  │  ├─ admin/       usuarios, grupos y auditoría
+│  │  ├─ qa/          Automatización QA: repositorios de pruebas por grupo
 │  │  └─ maintenance.ts
 │  ├─ data/           acceso a datos: procedimientos (repo.ts), tablas ↔ espacio de trabajo
 │  │                  (workspaceRows.ts) y motor de migraciones (schema.ts)
 │  ├─ security/       contraseñas (scrypt), tokens, bloqueo de intentos, verificación de imágenes
 │  └─ cli/            comandos: schema (status/update), reset-password, import-sqlite
+├─ qa-agent/   AGENTE LOCAL de Automatización QA (Node, sin dependencias): lo ejecuta cada persona en
+│              su equipo; lee su copia del repositorio de pruebas y la web le pide el catálogo.
+│              Solo importa de shared/ (el contrato web ↔ agente está en shared/qaAgent.ts).
+│              Ver docs/automatizacion-qa.md
 ├─ db/         todo el SQL: migraciones versionadas, vistas y procedimientos
 ├─ tests/      pruebas de arquitectura (reglas de dependencias entre carpetas, back y front)
 ├─ deploy/     instalación y actualización en Ubuntu 24.04: instalar.sh, actualizar.sh,
 │              copia-seguridad.sh, restaurar.sh y plantillas (systemd, Caddy). Ver deploy/README.md
-└─ scripts/    compilación del servidor (build-server.mjs), paquete para el servidor (release.mjs)
+└─ scripts/    compilación del servidor (build-server.mjs) y del agente (build-agent.mjs), paquete para el servidor (release.mjs)
                y logins SQL de producción
 ```
 
 **Reglas** (si se rompen, falla `npm run typecheck` o `npm test`):
 - Cada lado tiene su configuración de TypeScript: `tsconfig.web.json` (navegador, sin Node),
   `tsconfig.server.json` (Node, sin navegador), `tsconfig.shared.json` (ni uno ni otro) y
-  `tsconfig.web-tests.json` / `tsconfig.node.json` para pruebas del front y `vite.config.ts`.
+  `tsconfig.web-tests.json` / `tsconfig.node.json` para pruebas del front y `vite.config.ts`, y
+  `tsconfig.agent.json` para el agente local.
   `tsc -b` las revisa todas.
 - `tests/architecture.test.ts`: el front no importa del servidor ni de Node; `shared/` no depende de
   ningún lado; `server/http` no conoce los módulos; `server/data` no conoce HTTP ni módulos; solo
@@ -193,5 +200,8 @@ el código está anotado en `i18next-lint-baseline.json`: el lint solo falla con
 terminar un área, `npm run i18n:baseline` regenera ese archivo, que solo puede encoger.
 
 **Compilación.** `npm run build` revisa los tipos, compila la web en `dist/` y el servidor en
-`dist-server/` (JavaScript con esbuild; `mssql` queda como dependencia normal). En producción se
+`dist-server/` (JavaScript con esbuild; `mssql` queda como dependencia normal) y el agente local en
+`dist-agent/munay-qa.mjs` (un solo archivo sin dependencias, sin minificar para que se pueda leer; el
+servidor lo ofrece para descargar y calcula su huella para avisar de versiones nuevas). `npm run dev`
+también compila el agente; tras cambiar algo en `qa-agent/`, `npm run build:agent`. En producción se
 ejecuta con `node`, sin TypeScript ni herramientas de desarrollo.

@@ -8,12 +8,15 @@
  *   /proyecto/portal-web-1a2b3c4d5e6f/issues   pestaña abierta (actividades, issues o historial)
  *   /issue/GEN-12/corregir-login    clave del grupo + número; el título es decorativo
  *   /vista/urgentes-9f8e7d6c5b4a
+ *   /automatizacion-qa                         repositorios de pruebas automatizadas
+ *   /automatizacion-qa/pruebas-api-1a2b3c4d5e6f   un repositorio (nombre legible + 12 caracteres del id)
  *
  * La URL nunca da acceso: solo nombra algo. Quién puede verlo lo decide el servidor.
  */
 
 export type PathRoute =
-  | { page: 'inbox' | 'mis-tareas' | 'proyectos' | 'agente' | 'vistas' | 'miembros' | 'admin' }
+  | { page: 'inbox' | 'mis-tareas' | 'proyectos' | 'agente' | 'vistas' | 'miembros' | 'admin' | 'automatizacion-qa' }
+  | { page: 'qa-repo'; short: string }
   | { page: 'grupo'; key: string; tab: 'proyectos' | 'tareas' }
   | { page: 'proyecto'; short: string; tab?: ProjectTab }
   | { page: 'issue'; key: string; number: number }
@@ -27,7 +30,7 @@ export const PROJECT_TABS = ['actividades', 'issues', 'historial'] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 const isProjectTab = (s: string | undefined): s is ProjectTab => (PROJECT_TABS as readonly (string | undefined)[]).includes(s);
 
-const STATIC = new Set(['inbox', 'mis-tareas', 'proyectos', 'agente', 'vistas', 'miembros', 'admin']);
+const STATIC = new Set(['inbox', 'mis-tareas', 'proyectos', 'agente', 'vistas', 'miembros', 'admin', 'automatizacion-qa']);
 
 /** «Corregir el inicio de sesión» → «corregir-el-inicio-de-sesion». */
 export function slugify(s: string, fallback = 'sin-titulo'): string {
@@ -71,6 +74,7 @@ export function parsePath(pathname: string): PathRoute {
     return isProjectTab(c) ? { page: 'proyecto', short, tab: c } : { page: 'proyecto', short };
   }
   if (a === 'vista' && b) return { page: 'vista', short: b.split('-').pop()!.toLowerCase() };
+  if (a === 'automatizacion-qa' && b && !c) return { page: 'qa-repo', short: b.split('-').pop()!.toLowerCase() };
   if (a === 'issue' && b) {
     const m = ISSUE_REF.exec(b);
     return m ? { page: 'issue', key: m[1].toUpperCase(), number: Number(m[2]) } : { page: 'issue-id', id: b };

@@ -23,6 +23,8 @@ import { ViewPage } from '../features/views/ViewPage';
 import { GroupIssuesPage } from '../features/groups/GroupIssuesPage';
 import { MembersPage } from '../features/members/MembersPage';
 import { AgentPage } from '../features/agent/AgentPage';
+import { QaPage } from '../features/qa/QaPage';
+import { QaRepoPage } from '../features/qa/QaRepoPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { ViewsPage } from '../features/views/ViewsPage';
 import { NoAccessPage } from '../features/access/NoAccessPage';
@@ -169,6 +171,8 @@ function App() {
         {route.page === 'admin' && <AdminPage />}
         {route.page === 'proyectos' && <ProjectsPage />}
         {route.page === 'agente' && <AgentPage />}
+        {route.page === 'automatizacion-qa' && <QaPage />}
+        {route.page === 'qa-repo' && <QaRepoPage repoId={route.repoId} />}
         {route.page === 'vistas' && <ViewsPage />}
         {route.page === 'miembros' && <MembersPage />}
         {route.page === 'grupo-tareas' && <GroupIssuesPage groupId={route.groupId} />}

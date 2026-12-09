@@ -180,7 +180,8 @@ AS
   UNION ALL SELECT 'activities', COUNT(*) FROM dbo.activities
   UNION ALL SELECT 'sections', COUNT(*) FROM dbo.sections
   UNION ALL SELECT 'comments', COUNT(*) FROM dbo.comments
-  UNION ALL SELECT 'history', COUNT(*) FROM dbo.history;
+  UNION ALL SELECT 'history', COUNT(*) FROM dbo.history
+  UNION ALL SELECT 'qa_repos', COUNT(*) FROM dbo.qa_repos;
 GO
 
 -- Alta directa de una pertenencia (migración de datos).

@@ -144,10 +144,15 @@ interface PickerProps {
   placeholder?: string;
   /** Return focus to the trigger after choosing (off when the caller moves focus itself). */
   restoreFocus?: boolean;
+  /** With `multiple`: footer with the selected count and a button that empties the selection. */
+  clearable?: boolean;
 }
 
-/** Selector de propiedad: un botón que abre una lista con búsqueda. */
-export function Picker({ label, options, value, onChange, trigger, multiple, className, placeholder, restoreFocus = true }: PickerProps) {
+/**
+ * Selector de propiedad: un botón que abre una lista con búsqueda. Con `multiple` cada opción lleva
+ * una casilla, la lista sigue abierta al marcar y se pueden elegir varias.
+ */
+export function Picker({ label, options, value, onChange, trigger, multiple, className, placeholder, restoreFocus = true, clearable }: PickerProps) {
   const { t } = useTranslation('components');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -210,24 +215,40 @@ export function Picker({ label, options, value, onChange, trigger, multiple, cla
             }}
           />
           <ul className="popover-list" role="listbox" aria-label={label} aria-multiselectable={multiple}>
-            {shown.map((o, i) => (
-              <li key={o.value}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selected.includes(o.value)}
-                  className={`popover-item${i === active ? ' popover-item-active' : ''}`}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => choose(o.value)}
-                >
-                  {o.icon}
-                  <span className="popover-label">{o.label}</span>
-                  {selected.includes(o.value) && <Check size={14} className="popover-check" />}
-                </button>
-              </li>
-            ))}
+            {shown.map((o, i) => {
+              const on = selected.includes(o.value);
+              return (
+                <li key={o.value}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={on}
+                    className={`popover-item${i === active ? ' popover-item-active' : ''}`}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => choose(o.value)}
+                  >
+                    {multiple && (
+                      <span className={`popover-checkbox${on ? ' popover-checkbox-on' : ''}`} aria-hidden="true">
+                        {on && <Check size={11} strokeWidth={3} />}
+                      </span>
+                    )}
+                    {o.icon}
+                    <span className="popover-label">{o.label}</span>
+                    {!multiple && on && <Check size={14} className="popover-check" />}
+                  </button>
+                </li>
+              );
+            })}
             {shown.length === 0 && <li className="popover-empty">{t(($) => $.picker.noResults)}</li>}
           </ul>
+          {multiple && clearable && selected.length > 0 && (
+            <div className="popover-footer">
+              <span className="muted">{t(($) => $.picker.selected, { count: selected.length })}</span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange([])}>
+                {t(($) => $.picker.clear)}
+              </button>
+            </div>
+          )}
         </Popover>
       )}
     </>

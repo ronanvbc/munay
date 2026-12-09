@@ -1,6 +1,7 @@
 import i18next from 'i18next';
 import { activeFilters, type FilterKey, type FilterValue } from '../../shared/filters';
 import type { Id, ViewFilters } from '../../shared/types';
+import { formatOrList } from './format';
 
 /**
  * Textos de los filtros (chips de la barra de filtros y resumen de una vista) en el idioma actual.
@@ -20,7 +21,7 @@ export function filterFieldText(key: FilterKey): string {
   }
 }
 
-export function filterValueText(value: FilterValue, userName: (id: Id) => string | undefined): string {
+function filterValueText(value: FilterValue, userName: (id: Id) => string | undefined): string {
   const t = i18next.getFixedT(null, 'components');
   const tc = i18next.getFixedT(null, 'common');
   switch (value.kind) {
@@ -39,11 +40,16 @@ export function filterValueText(value: FilterValue, userName: (id: Id) => string
   }
 }
 
-/** «Responsable: Beto · Prioridad: Alta», o «Sin filtros». */
+/** Varios valores de un mismo filtro: «Asignados a mí o Juan». */
+export function filterValuesText(values: FilterValue[], userName: (id: Id) => string | undefined): string {
+  return formatOrList(values.map((v) => filterValueText(v, userName)));
+}
+
+/** «Responsable: Beto o Carla · Prioridad: Alta», o «Sin filtros». */
 export function describeFilters(filters: ViewFilters, userName: (id: Id) => string | undefined): string {
   const t = i18next.getFixedT(null, 'components');
   const parts = activeFilters(filters).map((a) =>
-    t(($) => $.filters.summaryItem, { field: filterFieldText(a.key), value: filterValueText(a.value, userName) }),
+    t(($) => $.filters.summaryItem, { field: filterFieldText(a.key), value: filterValuesText(a.values, userName) }),
   );
   return parts.length ? parts.join(' · ') : t(($) => $.filters.none);
 }

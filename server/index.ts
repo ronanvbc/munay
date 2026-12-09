@@ -39,6 +39,7 @@ async function main() {
     trustProxy: process.env.MUNAY_TRUST_PROXY === '1',
     purgeOrphanImages: process.env.MUNAY_PURGE_ORPHAN_IMAGES === '1',
     secrets: secretBoxFromEnv(),
+    qaAgentFile: resolve('dist-agent/munay-qa.mjs'),
   });
 
   app.server.listen(port, host, () => {

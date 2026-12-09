@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleDot,
+  FlaskConical,
   FolderKanban,
   Inbox,
   Keyboard,
@@ -100,6 +101,14 @@ export function Sidebar({ route, theme, onToggleTheme, onSearch, onNewProject, o
           icon={<FolderKanban size={16} />}
           label={t(($) => $.nav.projects)}
           badge={totalProjects || undefined}
+          quiet
+        />
+        <NavItem
+          to={{ page: 'automatizacion-qa' }}
+          active={route.page === 'automatizacion-qa' || route.page === 'qa-repo'}
+          icon={<FlaskConical size={16} />}
+          label={t(($) => $.nav.qa)}
+          badge={data.qaRepos.length || undefined}
           quiet
         />
         <NavItem to={{ page: 'agente' }} active={route.page === 'agente'} icon={<Bot size={16} />} label={t(($) => $.nav.agent)} />

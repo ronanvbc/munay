@@ -121,7 +121,7 @@ export function authRoutes(app: AppContext): RouteDef[] {
       '/api/me/views',
       'user',
       async (r) => {
-        const views = parseViews((await readJson(r)).views).map((v) => ({ ...v, filters: normalizeFilters(v.filters) }));
+        const views = parseViews((await readJson(r)).views).map((v) => ({ ...v, filters: normalizeFilters(v.filters, r.user!.id) }));
         await repo.setViews(r.user!.id, views);
         const seq = hub.send([r.user!.id], 'views');
         return { views, seq };

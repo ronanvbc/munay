@@ -15,6 +15,9 @@ describe('rutas compartidas', () => {
   it('interpreta todas las formas de dirección', () => {
     expect(parsePath('/')).toEqual({ page: 'inbox' });
     expect(parsePath('/miembros')).toEqual({ page: 'miembros' });
+    expect(parsePath('/automatizacion-qa')).toEqual({ page: 'automatizacion-qa' });
+    expect(parsePath('/automatizacion-qa/pruebas-api-5C1D2E3F4A5B')).toEqual({ page: 'qa-repo', short: '5c1d2e3f4a5b' });
+    expect(parsePath('/automatizacion-qa/pruebas-api-5c1d2e3f4a5b/otra')).toEqual({ page: 'desconocida' });
     expect(parsePath('/grupo/GEN/tareas')).toEqual({ page: 'grupo', key: 'GEN', tab: 'tareas' });
     expect(parsePath('/issue/web-191/titulo')).toEqual({ page: 'issue', key: 'WEB', number: 191 });
     expect(parsePath('/issue/2757baa4-3e73-43cd')).toEqual({ page: 'issue-id', id: '2757baa4-3e73-43cd' });

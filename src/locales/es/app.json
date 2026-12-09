@@ -9,7 +9,8 @@
     "views": "Vistas",
     "members": "Miembros",
     "admin": "Administración",
-    "tasks": "Tareas"
+    "tasks": "Tareas",
+    "qa": "Automatización QA"
   },
   "sections": {
     "workspace": "Espacio de trabajo",
@@ -56,6 +57,11 @@
     "view": "Vista",
     "issue": "Tarea",
     "login": "Iniciar sesión",
-    "setup": "Configuración inicial"
+    "setup": "Configuración inicial",
+    "qaRepo": "Repositorio"
+  },
+  "palette": {
+    "goQa": "Ir a Automatización QA",
+    "qaRepos": "Repositorios QA"
   }
 }

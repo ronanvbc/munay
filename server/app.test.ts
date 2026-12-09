@@ -1,4 +1,7 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Bootstrap } from '../shared/types';
@@ -52,10 +55,13 @@ let groupA = '';
 let groupB = '';
 let imageB = '';
 let projectB = '';
+let agentFile = '';
 
 describe.skipIf(!dbConfig)('API sobre SQL Server', () => {
   beforeAll(async () => {
-    app = await createApp({ db: dbConfig!, maintenanceMs: 0, secrets: SecretBox.fromBase64(randomBytes(32).toString('base64')) });
+    agentFile = join(tmpdir(), `munay-qa-prueba-${randomBytes(4).toString('hex')}.mjs`);
+    writeFileSync(agentFile, '// agente de prueba\n');
+    app = await createApp({ db: dbConfig!, maintenanceMs: 0, secrets: SecretBox.fromBase64(randomBytes(32).toString('base64')), qaAgentFile: agentFile });
     await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
     base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 
@@ -671,6 +677,113 @@ describe.skipIf(!dbConfig)('API sobre SQL Server', () => {
     it('desactivar borra la configuración', async () => {
       expect((await admin('DELETE', '/api/admin/agent')).data).toEqual({ settings: null, canStoreKeys: true });
       expect((await ana('GET', '/api/agent/status')).data).toEqual({ configured: false });
+    });
+  });
+
+  describe('automatización QA: repositorios por grupo', () => {
+    const eva = client();
+    const fede = client();
+    const gabi = client();
+    const body = {
+      groupId: '',
+      name: 'Pruebas de la API',
+      url: 'https://github.com/equipo/pruebas-api.git',
+      branch: 'main',
+      framework: 'karate',
+      instructions: 'Copia la plantilla de configuración.',
+    };
+    let repoId = '';
+
+    beforeAll(async () => {
+      body.groupId = groupA;
+      // Personas propias de estas pruebas: las de antes pueden estar desactivadas o con otra contraseña.
+      for (const [username, name, groupId] of [
+        ['qa_eva', 'Eva', groupA],
+        ['qa_fede', 'Fede', groupA],
+        ['qa_gabi', 'Gabi', groupB],
+      ])
+        expect((await admin('POST', '/api/admin/users', { username, name, password: 'secreto123', groupIds: [groupId] })).status).toBe(200);
+      expect((await eva('POST', '/api/login', { username: 'qa_eva', password: 'secreto123' })).status).toBe(200);
+      expect((await fede('POST', '/api/login', { username: 'qa_fede', password: 'secreto123' })).status).toBe(200);
+      expect((await gabi('POST', '/api/login', { username: 'qa_gabi', password: 'secreto123' })).status).toBe(200);
+    });
+
+    it('cualquiera del grupo registra un repositorio; queda a su nombre', async () => {
+      const res = await eva('POST', '/api/qa/repos', body);
+      expect(res.status).toBe(200);
+      repoId = res.data.repo.id;
+      expect(res.data.repo).toMatchObject({ groupId: groupA, name: 'Pruebas de la API', branch: 'main', framework: 'karate' });
+      expect(typeof res.data.seq).toBe('number');
+      const evaId = ((await eva('GET', '/api/bootstrap')).data as Bootstrap).me.id;
+      expect(res.data.repo.createdBy).toBe(evaId);
+    });
+
+    it('lo ve el grupo (lista y datos iniciales); otro grupo ni siquiera sabe que existe', async () => {
+      expect((await fede('GET', '/api/qa/repos')).data.repos.map((r: { id: string }) => r.id)).toContain(repoId);
+      expect(((await fede('GET', '/api/bootstrap')).data as Bootstrap).qaRepos.map((r) => r.id)).toContain(repoId);
+      expect((await gabi('GET', '/api/qa/repos')).data.repos).toEqual([]);
+      expect(((await gabi('GET', '/api/bootstrap')).data as Bootstrap).qaRepos).toEqual([]);
+      const patched = await gabi('PATCH', `/api/qa/repos/${repoId}`, body);
+      expect([patched.status, patched.data.code]).toEqual([404, 'qa.notFound']);
+      const created = await gabi('POST', '/api/qa/repos', { ...body, name: 'Intruso' });
+      expect(created.status).toBe(404);
+    });
+
+    it('solo quien lo registró o un administrador lo cambia o lo quita', async () => {
+      const patched = await fede('PATCH', `/api/qa/repos/${repoId}`, { ...body, name: 'Cambio de Fede' });
+      expect([patched.status, patched.data.code]).toEqual([403, 'qa.notAllowed']);
+      expect((await fede('DELETE', `/api/qa/repos/${repoId}`)).status).toBe(403);
+      const byAdmin = await admin('PATCH', `/api/qa/repos/${repoId}`, { ...body, branch: 'develop' });
+      expect([byAdmin.status, byAdmin.data.repo.branch]).toEqual([200, 'develop']);
+      const byOwner = await eva('PATCH', `/api/qa/repos/${repoId}`, { ...body, name: 'API (Karate)' });
+      expect([byOwner.status, byOwner.data.repo.name, byOwner.data.repo.branch]).toEqual([200, 'API (Karate)', 'main']);
+    });
+
+    it('rechaza credenciales en la dirección, ramas peligrosas y Playwright (en construcción)', async () => {
+      const cases: [Record<string, string>, string][] = [
+        [{ url: 'https://ghp_secreto@github.com/equipo/pruebas.git' }, 'qa.invalidUrl'],
+        [{ url: 'https://github.com/equipo/pruebas; rm -rf ~' }, 'qa.invalidUrl'],
+        [{ branch: '--upload-pack=touch /tmp/x' }, 'qa.invalidBranch'],
+        [{ framework: 'playwright' }, 'qa.frameworkNotReady'],
+        [{ framework: 'cypress' }, 'qa.invalidFramework'],
+        [{ name: '' }, 'qa.invalidName'],
+      ];
+      for (const [patch, code] of cases) {
+        const res = await eva('POST', '/api/qa/repos', { ...body, ...patch });
+        expect([res.status, res.data.code], JSON.stringify(patch)).toEqual([400, code]);
+      }
+    });
+
+    it('quitarlo lo borra para todos y deja constancia en la auditoría', async () => {
+      expect((await eva('DELETE', `/api/qa/repos/${repoId}`)).status).toBe(200);
+      expect((await fede('GET', '/api/qa/repos')).data.repos).toEqual([]);
+      const audit = (await admin('GET', '/api/admin/overview')).data;
+      expect(JSON.stringify(audit)).toContain('Repositorio de automatización quitado');
+    });
+
+    it('eliminar un grupo elimina también sus repositorios', async () => {
+      const groupC = (await admin('POST', '/api/admin/groups', { name: 'Grupo QA temporal', color: '#22c55e' })).data.id;
+      const created = await admin('POST', '/api/qa/repos', { ...body, groupId: groupC, name: 'Temporal' });
+      expect(created.status).toBe(200);
+      expect((await admin('DELETE', `/api/admin/groups/${groupC}`)).status).toBe(200);
+      expect((await admin('GET', '/api/qa/repos')).data.repos.map((r: { name: string }) => r.name)).not.toContain('Temporal');
+    });
+
+    it('ofrece el agente local para descargar, con su huella para avisar de versiones nuevas', async () => {
+      const info = await eva('GET', '/api/qa/agent/info');
+      const expected = createHash('sha256').update('// agente de prueba\n').digest('hex');
+      expect(info.data).toEqual({ available: true, sha256: expected, protocol: 1 });
+      const res = await fetch(`${base}/api/qa/agent/download`, { headers: { cookie: await loginCookie('qa_eva') } });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-disposition')).toBe('attachment; filename="munay-qa.mjs"');
+      expect(await res.text()).toBe('// agente de prueba\n');
+      // Sin sesión no se descarga.
+      expect((await fetch(`${base}/api/qa/agent/download`)).status).toBe(401);
+      // Si falta el archivo (servidor sin compilar el agente) se dice con un código claro.
+      rmSync(agentFile);
+      expect((await eva('GET', '/api/qa/agent/info')).data.available).toBe(false);
+      const missing = await eva('GET', '/api/qa/agent/download');
+      expect([missing.status, missing.data.code]).toEqual([404, 'qa.agentMissing']);
     });
   });
 });

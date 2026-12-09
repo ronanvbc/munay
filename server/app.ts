@@ -12,6 +12,7 @@ import { assignMissingGroupKeys, createContext } from './modules/context';
 import { eventRoutes } from './modules/events/routes';
 import { fileRoutes } from './modules/files/routes';
 import { groupRoutes } from './modules/groups/routes';
+import { qaRoutes } from './modules/qa/routes';
 import { createMaintenance } from './modules/maintenance';
 import type { AppOptions } from './options';
 import { hashToken } from './security/auth';
@@ -43,6 +44,7 @@ export async function createApp(opts: AppOptions) {
     ...accessRoutes(app),
     ...adminRoutes(app),
     ...agentRoutes(app),
+    ...qaRoutes(app),
   ];
 
   const server = createHttpServer({

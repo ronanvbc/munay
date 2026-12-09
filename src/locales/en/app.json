@@ -9,7 +9,8 @@
     "views": "Views",
     "members": "Members",
     "admin": "Administration",
-    "tasks": "Tasks"
+    "tasks": "Tasks",
+    "qa": "QA automation"
   },
   "sections": {
     "workspace": "Workspace",
@@ -56,6 +57,11 @@
     "view": "View",
     "issue": "Task",
     "login": "Log in",
-    "setup": "Initial setup"
+    "setup": "Initial setup",
+    "qaRepo": "Repository"
+  },
+  "palette": {
+    "goQa": "Go to QA automation",
+    "qaRepos": "QA repositories"
   }
 }

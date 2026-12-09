@@ -81,6 +81,12 @@ describe('arquitectura: dependencias entre carpetas', () => {
     expect(show([...http, ...data])).toEqual([]);
   });
 
+  it('el agente local (qa-agent/) solo usa shared/ y Node; nadie importa el agente', () => {
+    const inside = all('qa-agent', true).filter((i) => i.target.startsWith('src/') || i.target.startsWith('server/') || i.target === 'mssql');
+    const outside = [...all('src', true), ...all('server', true), ...all('shared', true)].filter((i) => i.target.startsWith('qa-agent/'));
+    expect(show([...inside, ...outside])).toEqual([]);
+  });
+
   it('solo app.ts une las rutas de los módulos', () => {
     const bad = all('server', true).filter((i) => /^server\/modules\/[^/]+\/routes$/.test(i.target) && i.file !== 'server/app.ts');
     expect(show(bad)).toEqual([]);
@@ -105,6 +111,7 @@ const FEATURE_DEPS: Record<string, string[]> = {
   comments: [],
   inbox: [],
   members: [],
+  qa: [],
   templates: [],
   issues: ['comments', 'templates'],
   projects: ['issues', 'comments', 'templates'],

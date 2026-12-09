@@ -2,7 +2,10 @@
   "picker": {
     "search": "Buscar…",
     "searchLabel": "{{label}}: buscar",
-    "noResults": "Sin resultados"
+    "noResults": "Sin resultados",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados",
+    "clear": "Limpiar selección"
   },
   "priority": {
     "label": "Prioridad"
@@ -29,12 +32,11 @@
   "filters": {
     "searchPlaceholder": "Filtrar…",
     "searchLabel": "Filtrar por texto",
+    "clearText": "Borrar texto",
     "byAssignee": "Filtrar por responsable",
     "byPriority": "Filtrar por prioridad",
     "byLabel": "Filtrar por etiqueta",
-    "anyone": "Cualquiera",
     "mine": "Asignados a mí",
-    "all": "Todas",
     "assignee": "Responsable",
     "priority": "Prioridad",
     "label": "Etiqueta",

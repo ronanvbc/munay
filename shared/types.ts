@@ -1,5 +1,6 @@
 import type { Language } from './languages';
 import type { NotificationMessage } from './notify';
+import type { QaRepo } from './qa';
 
 export type Id = string;
 
@@ -203,11 +204,12 @@ export interface Notification {
 export interface ViewFilters {
   /** Null shows every visible group. */
   groupId: Id | null;
-  /** 'todos', 'yo', 'sin' (unassigned) or a user id. */
-  assignee: string;
-  priority: Priority | 'todas';
-  /** Label name, matched across groups. */
-  label: string | null;
+  /** Any of: 'yo' (me), 'sin' (unassigned) or user ids. Empty = anyone. */
+  assignees: string[];
+  /** Any of these priorities. Empty = every priority. */
+  priorities: Priority[];
+  /** Any of these label names, matched across groups. Empty = any label or none. */
+  labels: string[];
   text: string;
 }
 
@@ -225,6 +227,8 @@ export interface Bootstrap {
   groups: GroupData[];
   notifications: Notification[];
   views: SavedView[];
+  /** Repositorios de automatización QA de los grupos que ve (shared/qa.ts). */
+  qaRepos: QaRepo[];
 }
 
 export interface AuditEntry {

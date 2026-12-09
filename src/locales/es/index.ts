@@ -8,5 +8,6 @@ import errors from './errors.json';
 import inbox from './inbox.json';
 import issues from './issues.json';
 import projects from './projects.json';
+import qa from './qa.json';
 
-export default { common, app, agent, auth, components, errors, inbox, issues, projects };
+export default { common, app, agent, auth, components, errors, inbox, issues, projects, qa };

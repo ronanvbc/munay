@@ -40,6 +40,15 @@ export const ERROR_CODES = [
   'agent.providerBusy',
   'agent.providerError',
   'agent.emptyReply',
+  'qa.invalidName',
+  'qa.invalidUrl',
+  'qa.invalidBranch',
+  'qa.invalidFramework',
+  'qa.frameworkNotReady',
+  'qa.invalidInstructions',
+  'qa.notFound',
+  'qa.notAllowed',
+  'qa.agentMissing',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

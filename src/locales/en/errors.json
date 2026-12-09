@@ -38,5 +38,16 @@
     "providerBusy": "The AI provider is overloaded or its usage limit was reached. Try again later.",
     "providerError": "The AI provider returned an error.",
     "emptyReply": "The AI returned an empty answer. Try again."
+  },
+  "qa": {
+    "invalidName": "Enter the repository name (up to 120 characters).",
+    "invalidUrl": "Invalid address. Use https://server/path, ssh://… or git@server:path, with no username or password in it.",
+    "invalidBranch": "Invalid branch: no spaces or symbols, and it cannot start with “-”.",
+    "invalidFramework": "Choose a framework from the list.",
+    "frameworkNotReady": "That framework is still under construction.",
+    "invalidInstructions": "The instructions are too long.",
+    "notFound": "That repository does not exist or you do not have access.",
+    "notAllowed": "Only whoever registered the repository or an administrator can change it.",
+    "agentMissing": "The agent is not available on this server. Ask whoever manages it to build Munay again."
   }
 }

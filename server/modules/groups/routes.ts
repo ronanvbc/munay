@@ -7,7 +7,7 @@ import { canSeeProject, visibleWorkspace } from '../../../shared/projectAccess';
 import { explainCapability } from '../../../shared/permissions';
 import type { Bootstrap, Id, Workspace } from '../../../shared/types';
 import { parseClientAction, parseId, parseName } from '../../../shared/validate';
-import { toSelf, toUser } from '../../data/repo';
+import { toQaRepo, toSelf, toUser } from '../../data/repo';
 import { HttpError } from '../../http/errors';
 import { readJson, type RouteDef } from '../../http/request';
 import { sniffImage } from '../../security/auth';
@@ -49,7 +49,8 @@ export function groupRoutes(app: AppContext): RouteDef[] {
           notifications: (await repo.notifications(me.id, 200)).filter((n) => visible.includes(n.groupId)),
           views: (await repo.views(me.id))
             .filter((v) => !v.filters.groupId || visible.includes(v.filters.groupId))
-            .map((v) => ({ ...v, filters: normalizeFilters(v.filters) })),
+            .map((v) => ({ ...v, filters: normalizeFilters(v.filters, me.id) })),
+          qaRepos: (await repo.qaRepos(visible)).map(toQaRepo),
         };
       },
     ],

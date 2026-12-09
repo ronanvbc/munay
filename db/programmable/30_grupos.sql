@@ -71,6 +71,7 @@ AS
     DELETE FROM dbo.memberships       WHERE group_id = @id;
     DELETE FROM dbo.images            WHERE group_id = @id;
     DELETE FROM dbo.attachments       WHERE group_id = @id;
+    DELETE FROM dbo.qa_repos          WHERE group_id = @id;
     DELETE FROM dbo.groups_           WHERE id = @id;
   COMMIT;
 GO

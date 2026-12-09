@@ -20,6 +20,7 @@ const data = {
     },
   ],
   views: [{ id: '0f9e8d7c-6b5a-4321-8765-0123456789ab', name: 'Urgentes' }],
+  qaRepos: [{ id: '5c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5', name: 'Pruebas de la API (Karate)' }],
 } as unknown as LinkData;
 
 const resolve = (path: string) => resolveRoute(parsePath(path), path, data);
@@ -78,5 +79,14 @@ describe('direcciones legibles', () => {
     expect(resolve(legacyHashPath('#/grupo/g-uuid-1/proyecto/89fcbd25-aea1-4a5d-8abc-e62f70e9601d')!)).toMatchObject({ page: 'proyecto' });
     expect(resolve(legacyHashPath('#/grupo/g-uuid-1')!)).toMatchObject({ page: 'grupo' });
     expect(legacyHashPath('')).toBeNull();
+  });
+
+  it('Automatización QA: la sección y cada repositorio por su nombre', () => {
+    expect(href({ page: 'automatizacion-qa' })).toBe('/automatizacion-qa');
+    expect(href({ page: 'qa-repo', repoId: '5c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5' })).toBe('/automatizacion-qa/pruebas-de-la-api-karate-5c1d2e3f4a5b');
+    expect(resolve('/automatizacion-qa')).toEqual({ page: 'automatizacion-qa' });
+    expect(resolve('/automatizacion-qa/otro-nombre-5c1d2e3f4a5b')).toEqual({ page: 'qa-repo', repoId: '5c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5' });
+    // Un repositorio que no existe o de un grupo que no ves: no se revela nada.
+    expect(resolve('/automatizacion-qa/secreto-aaaaaaaaaaaa')).toEqual({ page: 'sin-acceso', path: '/automatizacion-qa/secreto-aaaaaaaaaaaa', what: 'pagina' });
   });
 });
