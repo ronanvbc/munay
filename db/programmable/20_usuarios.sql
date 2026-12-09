@@ -53,14 +53,16 @@ CREATE OR ALTER PROCEDURE dbo.usp_user_update
   @name          NVARCHAR(200) = NULL,
   @password_hash NVARCHAR(400) = NULL,
   @is_admin      INT = NULL,
-  @active        INT = NULL
+  @active        INT = NULL,
+  @ui_language   NVARCHAR(8) = NULL
 AS
   SET NOCOUNT ON;
   UPDATE dbo.users
      SET name          = COALESCE(@name, name),
          password_hash = COALESCE(@password_hash, password_hash),
          is_admin      = COALESCE(@is_admin, is_admin),
-         active        = COALESCE(@active, active)
+         active        = COALESCE(@active, active),
+         ui_language   = COALESCE(@ui_language, ui_language)
    WHERE id = @id;
 GO
 

@@ -24,6 +24,7 @@ paso 'Copia de seguridad antes de actualizar'
 bash "$AQUI/copia-seguridad.sh" "antes-de-$MUNAY_VERSION"
 
 paso "Instalando la versión $MUNAY_VERSION"
+asegurar_llave_secreta
 instalar_version "$PAQUETE" "$MUNAY_VERSION"
 instalar_servicios "$AQUI/plantillas"
 escribir_caddyfile "$AQUI/plantillas"

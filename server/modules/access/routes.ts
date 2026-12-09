@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { NotificationMessage } from '../../../shared/notify';
 import { canSeeProject } from '../../../shared/projectAccess';
 import { parsePath, shortId } from '../../../shared/routes';
 import type { Id, Project } from '../../../shared/types';
@@ -19,21 +20,36 @@ class AccessRequestLimiter {
   }
 }
 
-/** Grupo y nombre legible de una dirección de Munay, buscando en TODOS los grupos (solo uso interno). */
-async function resolveAccessTarget(repo: Repo, path: string): Promise<{ groupId: Id; label: string; project?: Project } | null> {
+/** A qué se pide acceso, con los datos que necesita el aviso (la web lo redacta en cada idioma). */
+type AccessSubject =
+  Extract<NotificationMessage, { code: `access${string}` }> extends infer M ? (M extends unknown ? Omit<M, 'who' | 'username' | 'note'> : never) : never;
+
+/**
+ * Grupo de una dirección de Munay y a qué se refiere, buscando en TODOS los grupos (solo uso
+ * interno). `label` es la descripción en español para la auditoría; `subject`, los datos del aviso.
+ */
+async function resolveAccessTarget(repo: Repo, path: string): Promise<{ groupId: Id; label: string; subject: AccessSubject; project?: Project } | null> {
   const route = parsePath(path);
   const groups = await repo.groups();
   const byKey = (key: string) => groups.find((g) => g.group_key === key.toUpperCase() || g.id === key);
   if (route.page === 'grupo') {
     const g = byKey(route.key);
-    return g ? { groupId: g.id, label: `el grupo «${g.name}»` } : null;
+    return g ? { groupId: g.id, label: `el grupo «${g.name}»`, subject: { code: 'accessGroup', group: g.name } } : null;
   }
   if (route.page === 'issue') {
     const g = byKey(route.key);
     if (!g) return null;
     for (const p of (await repo.workspace(g.id)).projects) {
       const issue = p.issues.find((i) => i.number === route.number);
-      if (issue) return { groupId: g.id, project: p, label: `la issue ${g.group_key}-${issue.number} «${issue.title}» (grupo «${g.name}»)` };
+      if (issue) {
+        const key = `${g.group_key}-${issue.number}`;
+        return {
+          groupId: g.id,
+          project: p,
+          label: `la issue ${key} «${issue.title}» (grupo «${g.name}»)`,
+          subject: { code: 'accessIssue', key, issue: issue.title, group: g.name },
+        };
+      }
     }
     return null;
   }
@@ -42,9 +58,19 @@ async function resolveAccessTarget(repo: Repo, path: string): Promise<{ groupId:
       const ws = await repo.workspace(g.id);
       for (const p of ws.projects) {
         if (route.page === 'proyecto' && shortId(p.id) === route.short)
-          return { groupId: g.id, project: p, label: `el proyecto «${p.name}» (grupo «${g.name}»)` };
+          return {
+            groupId: g.id,
+            project: p,
+            label: `el proyecto «${p.name}» (grupo «${g.name}»)`,
+            subject: { code: 'accessProject', project: p.name, group: g.name },
+          };
         if (route.page === 'issue-id' && p.issues.some((i) => i.id === route.id))
-          return { groupId: g.id, project: p, label: `una issue del proyecto «${p.name}» (grupo «${g.name}»)` };
+          return {
+            groupId: g.id,
+            project: p,
+            label: `una issue del proyecto «${p.name}» (grupo «${g.name}»)`,
+            subject: { code: 'accessProjectIssue', project: p.name, group: g.name },
+          };
       }
     }
   }
@@ -77,7 +103,7 @@ export function accessRoutes({ repo, hub, visibleGroupIds, audit }: AppContext):
           // Lo deciden los administradores y, si es un proyecto de tu grupo, también su lead.
           const lead = hiddenProject ? (target.project?.assigneeId ?? null) : null;
           const admins = [...new Set([...(await repo.activeAdminIds()), ...(lead ? [lead] : [])])].filter((id) => id !== me.id);
-          const text = `${me.name} (@${me.username}) solicita acceso a ${target.label}${message ? `: «${message}»` : ''}`;
+          const notice: NotificationMessage = { ...target.subject, who: me.name, username: me.username, note: message || null };
           for (const userId of admins)
             await repo.insertNotification({
               id: randomUUID(),
@@ -85,7 +111,7 @@ export function accessRoutes({ repo, hub, visibleGroupIds, audit }: AppContext):
               groupId: target.groupId,
               projectId: null,
               kind: 'acceso',
-              text,
+              message: notice,
               actorName: me.name,
               now,
             });

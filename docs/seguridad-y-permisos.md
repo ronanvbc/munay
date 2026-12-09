@@ -37,4 +37,21 @@ Seguridad: contraseñas con scrypt, sesión en cookie `HttpOnly` + `SameSite=Lax
 - **Imágenes verificadas**: el servidor comprueba la firma de los bytes; un archivo que no es la imagen que dice ser se rechaza (subida e importación).
 - **Adjuntos**: solo extensiones de una lista (PDF, Word, Excel, PowerPoint, CSV, TXT, ZIP, correos…; nunca `.exe`, `.html`, `.svg` ni `.js`), 25 MB como máximo, un PDF debe empezar por `%PDF-`. Se descargan como archivo (`Content-Disposition: attachment`) y el PDF se abre aislado (`sandbox`).
 - **Instalación inicial** a prueba de dos peticiones simultáneas; como máximo 8 conexiones en vivo por persona.
+- **Automatización QA**: un repositorio lo ve su grupo, lo registra cualquiera del grupo y lo cambia o
+  quita quien lo registró o un administrador (403 para el resto; 404 desde otro grupo). Munay no clona
+  ni ejecuta nada en el servidor y rechaza direcciones con usuario o contraseña dentro; la dirección y
+  la rama se validan para que el comando `git clone` que ofrece la web sea seguro de pegar
+  (`shared/qa.ts`). El catálogo de cada persona lo lee un agente en su propio equipo: solo escucha en
+  `127.0.0.1`, comprueba `Host` y `Origin`, se enlaza con un código de un solo uso, no ejecuta nada y no
+  envía el contenido de los archivos; el catálogo va del navegador al agente sin pasar por el servidor
+  (por eso la CSP permite `connect-src http://127.0.0.1:*`). La configuración local (`local.properties`) se
+  edita desde la web pero solo en el equipo: los secretos se escriben y nunca se leen, y solo se escribe
+  si git ignora el archivo. Para ejecutar, la web solo envía qué ejecutar (runner, ambiente, feature, tags): el agente
+  lo comprueba contra su catálogo y arma él los argumentos, con caracteres seguros. Ver [automatizacion-qa.md](automatizacion-qa.md).
+- **Agente de IA**: solo los administradores lo configuran. La clave de API se guarda cifrada
+  (AES-256-GCM; la llave `MUNAY_SECRET_KEY` está en la configuración del servidor, no en la base, así
+  que una copia de seguridad robada no basta para leerla), nunca vuelve al navegador y no aparece en
+  la auditoría ni en los registros. El navegador no habla con la IA: munay hace de intermediario,
+  exige `https://` si hay clave (salvo `localhost`), no sigue redirecciones (la clave no puede acabar
+  en otro sitio) y limita cada persona a 30 mensajes cada 10 minutos.
 - Si cierras la pestaña con cambios aún sin enviar, el navegador te avisa.

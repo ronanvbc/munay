@@ -1,8 +1,9 @@
 import { CheckSquare, CircleDot, FolderKanban, Target } from 'lucide-react';
 import { useState } from 'react';
-import { ISSUE_STATUS_LABEL } from '../../../shared/logic';
+import { useTranslation } from 'react-i18next';
 import { StatusIcon } from './StatusIcon';
 import { EmptyState, PriorityIcon, StateDot } from '../../components/ui';
+import { formatDay, today as todayIso } from '../../lib/format';
 import { href } from '../../lib/router';
 import { useStore } from '../../lib/store';
 import { GroupBadge } from '../../components/GroupBadge';
@@ -10,7 +11,10 @@ import { PageHeader } from '../../components/PageHeader';
 
 type Tab = 'proyectos' | 'issues' | 'actividades';
 
+const TABS: Tab[] = ['issues', 'actividades', 'proyectos'];
+
 export function MyTasksPage() {
+  const { t } = useTranslation(['issues', 'app', 'common']);
   const { data, me } = useStore();
   const [tab, setTab] = useState<Tab>('issues');
 
@@ -23,23 +27,24 @@ export function MyTasksPage() {
   );
   activities.sort((x, y) => (x.a.dueDate ?? '9999').localeCompare(y.a.dueDate ?? '9999'));
   const counts: Record<Tab, number> = { proyectos: projects.length, issues: issues.length, actividades: activities.length };
-  const today = new Date().toISOString().slice(0, 10);
+  // Hoy en la hora local (toISOString() daba el día UTC: en Lima, mañana a partir de las 19:00).
+  const today = todayIso();
 
   return (
     <div className="page">
-      <PageHeader title="Mis tareas" icon={<Target size={18} className="muted" />}>
-        <div className="segmented" role="tablist" aria-label="Tipo">
-          {(['issues', 'actividades', 'proyectos'] as Tab[]).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {t[0].toUpperCase() + t.slice(1)} <span className="muted">{counts[t]}</span>
+      <PageHeader title={t(($) => $.app.nav.myTasks)} icon={<Target size={18} className="muted" />}>
+        <div className="segmented" role="tablist" aria-label={t(($) => $.myTasks.tabsLabel)}>
+          {TABS.map((item) => (
+            <button key={item} type="button" role="tab" aria-selected={tab === item} className={tab === item ? 'on' : ''} onClick={() => setTab(item)}>
+              {t(($) => $.myTasks.tabs[item])} <span className="muted">{counts[item]}</span>
             </button>
           ))}
         </div>
       </PageHeader>
       <div className="page-body">
         {counts[tab] === 0 && (
-          <EmptyState icon={<Target size={28} />} title="Nada pendiente aquí">
-            Lo que te asignen en tus grupos aparecerá en esta página.
+          <EmptyState icon={<Target size={28} />} title={t(($) => $.myTasks.emptyTitle)}>
+            {t(($) => $.myTasks.emptyBody)}
           </EmptyState>
         )}
         <div className="list">
@@ -50,7 +55,7 @@ export function MyTasksPage() {
                 <StatusIcon status={i.status} />
                 <span className="list-title">{i.title}</span>
                 <span className="muted list-context">
-                  <CircleDot size={12} /> {ISSUE_STATUS_LABEL[i.status]} · {p.name}
+                  <CircleDot size={12} /> {t(($) => $.common.issueStatus[i.status])} · {p.name}
                 </span>
                 <span className="inbox-group">
                   <GroupBadge group={g} size={14} /> {g.name}
@@ -63,7 +68,7 @@ export function MyTasksPage() {
                 <CheckSquare size={14} className="muted" />
                 <span className="list-title">{a.title}</span>
                 <span className={`list-context ${a.dueDate && a.dueDate < today ? 'overdue' : 'muted'}`}>
-                  {a.dueDate ? `Vence ${a.dueDate}` : 'Sin fecha'} · {p.name}
+                  {a.dueDate ? t(($) => $.myTasks.due, { date: formatDay(a.dueDate) }) : t(($) => $.myTasks.noDate)} · {p.name}
                 </span>
                 <span className="inbox-group">
                   <GroupBadge group={g} size={14} /> {g.name}

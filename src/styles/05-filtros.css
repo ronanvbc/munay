@@ -6,13 +6,72 @@
   flex: 1;
   flex-wrap: wrap;
 }
-/* Chips de filtros activos: se leen de la tabla de filtros, no de código duplicado. */
-.filter-chips {
+/* Filtro activo: el selector y su «×» forman una sola pieza. */
+.filter-pill {
+  display: inline-flex;
+  align-items: stretch;
   max-width: 100%;
 }
-.filter-chips .chip {
-  height: 24px;
+.filterbar .filter-pill-on .picker-trigger .trigger-text {
+  border-style: solid;
+  border-color: var(--accent);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.filter-pill-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.filter-pill-clear:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.filter-trigger-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
   font-size: 11px;
+  font-weight: 600;
+}
+.filter-search-clear {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.filter-search-clear:hover {
+  background: var(--hover);
+  color: var(--text);
 }
 .filter-search {
   display: flex;
@@ -45,12 +104,6 @@
 .filterbar .picker-trigger .trigger-text {
   height: 28px;
   border: 1px dashed var(--border-strong);
-}
-.filterbar .filter-on .trigger-text {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text);
 }
 .trigger-text {
   display: inline-flex;

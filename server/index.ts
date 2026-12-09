@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from './app';
-import { currentMode, loadEnv, migratorConfig, productionReview, requireSqlConfig } from './config';
+import { currentMode, loadEnv, migratorConfig, productionReview, requireSqlConfig, secretBoxFromEnv } from './config';
 
 const mode = currentMode();
 const envFile = loadEnv(mode);
@@ -38,6 +38,8 @@ async function main() {
     secureCookies: process.env.MUNAY_SECURE_COOKIES === '1',
     trustProxy: process.env.MUNAY_TRUST_PROXY === '1',
     purgeOrphanImages: process.env.MUNAY_PURGE_ORPHAN_IMAGES === '1',
+    secrets: secretBoxFromEnv(),
+    qaAgentFile: resolve('dist-agent/munay-qa.mjs'),
   });
 
   app.server.listen(port, host, () => {

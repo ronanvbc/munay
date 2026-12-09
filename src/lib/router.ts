@@ -7,6 +7,7 @@ export type Route =
   | { page: 'inbox' }
   | { page: 'mis-tareas' }
   | { page: 'proyectos' }
+  | { page: 'agente' }
   | { page: 'vistas' }
   | { page: 'miembros' }
   | { page: 'grupo'; groupId: Id }
@@ -15,10 +16,12 @@ export type Route =
   | { page: 'issue'; groupId: Id; projectId: Id; issueId: Id }
   | { page: 'vista'; viewId: Id }
   | { page: 'admin' }
+  | { page: 'automatizacion-qa' }
+  | { page: 'qa-repo'; repoId: Id }
   /** La dirección no corresponde a nada que puedas ver (no existe o no tienes acceso). */
   | { page: 'sin-acceso'; path: string; what: 'grupo' | 'proyecto' | 'issue' | 'vista' | 'pagina' };
 
-export type LinkData = Pick<Bootstrap, 'groups' | 'views'>;
+export type LinkData = Pick<Bootstrap, 'groups' | 'views' | 'qaRepos'>;
 
 // ---------- Índice para construir enlaces legibles sin pasar datos a cada componente ----------
 
@@ -27,16 +30,17 @@ interface LinkIndex {
   project: Map<Id, { name: string }>;
   issue: Map<Id, { key: string; number?: number; title: string }>;
   view: Map<Id, { name: string }>;
+  qaRepo: Map<Id, { name: string }>;
 }
 
-let index: LinkIndex = { groupKey: new Map(), project: new Map(), issue: new Map(), view: new Map() };
+let index: LinkIndex = { groupKey: new Map(), project: new Map(), issue: new Map(), view: new Map(), qaRepo: new Map() };
 let indexed: LinkData | null = null;
 
 /** Lo llama <App> en cada render con los datos actuales (solo reconstruye si cambian). */
 export function setLinkData(data: LinkData) {
   if (data === indexed) return;
   indexed = data;
-  const next: LinkIndex = { groupKey: new Map(), project: new Map(), issue: new Map(), view: new Map() };
+  const next: LinkIndex = { groupKey: new Map(), project: new Map(), issue: new Map(), view: new Map(), qaRepo: new Map() };
   for (const g of data.groups) {
     next.groupKey.set(g.id, g.key);
     for (const p of g.workspace.projects) {
@@ -45,6 +49,7 @@ export function setLinkData(data: LinkData) {
     }
   }
   for (const v of data.views) next.view.set(v.id, { name: v.name });
+  for (const r of data.qaRepos) next.qaRepo.set(r.id, { name: r.name });
   index = next;
 }
 
@@ -53,10 +58,14 @@ export function href(r: Route): string {
     case 'inbox':
     case 'mis-tareas':
     case 'proyectos':
+    case 'agente':
     case 'vistas':
     case 'miembros':
     case 'admin':
+    case 'automatizacion-qa':
       return `/${r.page}`;
+    case 'qa-repo':
+      return `/automatizacion-qa/${slugify(index.qaRepo.get(r.repoId)?.name ?? '', 'repositorio')}-${shortId(r.repoId)}`;
     case 'grupo':
       return `/grupo/${encodeURIComponent(index.groupKey.get(r.groupId) || r.groupId)}`;
     case 'grupo-tareas':
@@ -106,6 +115,10 @@ export function resolveRoute(raw: PathRoute, path: string, data: LinkData): Rout
     case 'vista': {
       const v = data.views.find((x) => shortId(x.id) === raw.short);
       return v ? { page: 'vista', viewId: v.id } : denied('vista');
+    }
+    case 'qa-repo': {
+      const r = data.qaRepos.find((x) => shortId(x.id) === raw.short);
+      return r ? { page: 'qa-repo', repoId: r.id } : denied('pagina');
     }
     case 'desconocida':
       return denied('pagina');

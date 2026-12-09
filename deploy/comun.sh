@@ -55,6 +55,20 @@ sql_sa() {
 # Lee una variable de un archivo .env sin ejecutarlo.
 valor_de() { sed -n "s/^$2=//p" "$1" | tail -n 1; }
 
+# Llave con la que munay cifra los secretos que guarda en la base (la clave de API del agente de
+# IA). Se crea una sola vez y no se cambia: con otra llave, las claves guardadas dejan de leerse
+# (habría que volver a escribirlas en Administración). Las instalaciones anteriores la reciben al
+# actualizar.
+asegurar_llave_secreta() {
+  local archivo=$MUNAY_ETC/munay.env
+  [[ -n $(valor_de "$archivo" MUNAY_SECRET_KEY) ]] && return 0
+  {
+    echo '# Cifra los secretos guardados en la base (clave de API del agente). No la cambies ni la pierdas.'
+    echo "MUNAY_SECRET_KEY=$(openssl rand -base64 32)"
+  } >>"$archivo"
+  ok 'Llave de cifrado de secretos creada (MUNAY_SECRET_KEY)'
+}
+
 esperar_sql() {
   for _ in $(seq 1 90); do
     if sql_sa -Q 'SET NOCOUNT ON; SELECT 1' >/dev/null 2>&1; then return 0; fi

@@ -1,0 +1,43 @@
+/* ---------- Selector de idioma ---------- */
+/* Texto solo para lectores de pantalla (la etiqueta del selector, que ya se entiende por el icono). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.lang-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-2);
+}
+.lang-select select {
+  padding: 3px 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+/* Pantallas de inicio de sesión e instalación: esquina inferior derecha (dentro de la app esa
+   esquina es del aviso «Guardando…», por eso allí el selector está en el menú de usuario). */
+.lang-corner {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+}
+/* Fila del menú de usuario: mismo alto y sangría que las opciones de alrededor. */
+.menu-lang {
+  display: flex;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  color: inherit;
+}
+.menu-lang select {
+  margin-left: auto;
+}

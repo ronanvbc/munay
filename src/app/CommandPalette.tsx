@@ -1,5 +1,6 @@
-import { CheckSquare, CircleDot, FolderKanban, Inbox, Keyboard, Layers, Plus, Search, ShieldCheck, SunMoon, Target, Users } from 'lucide-react';
+import { CheckSquare, CircleDot, FlaskConical, FolderKanban, Inbox, Keyboard, Layers, Plus, Search, ShieldCheck, SunMoon, Target, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GroupBadge } from '../components/GroupBadge';
 import { can } from '../../shared/permissions';
 import { fold } from '../lib/format';
@@ -26,6 +27,7 @@ interface Props {
 
 export function CommandPalette({ onClose, onNewProject, onNewIssue, onToggleTheme, onShortcuts }: Props) {
   const { data, me } = useStore();
+  const { t } = useTranslation('app');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -56,11 +58,28 @@ export function CommandPalette({ onClose, onNewProject, onNewIssue, onToggleThem
       },
       { id: 'views', section: 'Acciones', label: 'Ir a Vistas', hint: 'G V', icon: <Layers size={15} />, run: go(() => navigate({ page: 'vistas' })) },
       { id: 'members', section: 'Acciones', label: 'Ir a Miembros', hint: 'G E', icon: <Users size={15} />, run: go(() => navigate({ page: 'miembros' })) },
+      {
+        id: 'qa',
+        section: 'Acciones',
+        label: t(($) => $.palette.goQa),
+        icon: <FlaskConical size={15} />,
+        run: go(() => navigate({ page: 'automatizacion-qa' })),
+      },
       { id: 'theme', section: 'Acciones', label: 'Cambiar tema claro/oscuro', icon: <SunMoon size={15} />, run: go(onToggleTheme) },
       { id: 'keys', section: 'Acciones', label: 'Ver atajos de teclado', hint: '?', icon: <Keyboard size={15} />, run: go(onShortcuts) },
     ];
     if (can(me, 'admin.console'))
       out.push({ id: 'admin', section: 'Acciones', label: 'Administración', icon: <ShieldCheck size={15} />, run: go(() => navigate({ page: 'admin' })) });
+    for (const r of data.qaRepos)
+      out.push({
+        id: `qa-${r.id}`,
+        section: t(($) => $.palette.qaRepos),
+        label: r.name,
+        hint: data.groups.find((g) => g.id === r.groupId)?.name,
+        keywords: r.url,
+        icon: <FlaskConical size={15} />,
+        run: go(() => navigate({ page: 'qa-repo', repoId: r.id })),
+      });
     for (const v of data.views)
       out.push({ id: `v-${v.id}`, section: 'Vistas', label: v.name, icon: <Layers size={15} />, run: go(() => navigate({ page: 'vista', viewId: v.id })) });
     for (const g of data.groups) {
@@ -114,7 +133,7 @@ export function CommandPalette({ onClose, onNewProject, onNewIssue, onToggleThem
       }
     }
     return out;
-  }, [data, me, onClose, onNewProject, onNewIssue, onToggleTheme, onShortcuts]);
+  }, [data, me, t, onClose, onNewProject, onNewIssue, onToggleTheme, onShortcuts]);
 
   const words = fold(query).split(/\s+/).filter(Boolean);
   const shown = (

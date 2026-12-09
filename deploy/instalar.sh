@@ -195,6 +195,7 @@ GO
 EOF
 sql_sa -i "$sql_temporal" >/dev/null
 rm -f "$sql_temporal"
+asegurar_llave_secreta
 chgrp munay "$MUNAY_ETC/munay.env" 2>/dev/null || true
 ok 'Base munay · munay_app (EXECUTE) · munay_migrator (esquema) · munay_backup (copias)'
 

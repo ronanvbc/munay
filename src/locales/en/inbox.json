@@ -1,0 +1,27 @@
+{
+  "show": "Show",
+  "all": "All",
+  "unread": "Unread",
+  "unreadCount": "Unread ({{unread}})",
+  "markAllRead": "Mark all as read",
+  "allCaughtUp": "All caught up",
+  "empty": "No notifications",
+  "emptyBody": "Assignments, mentions and comments about your work arrive here.",
+  "unreadDot": "Unread",
+  "messages": {
+    "projectAssigned": "{{who}} assigned you the project “{{project}}”",
+    "projectMoved": "{{who}} moved “{{project}}” to “{{state}}”",
+    "activityAssigned": "{{who}} assigned you the activity “{{activity}}” in “{{project}}”",
+    "issueAssigned": "{{who}} assigned you the issue “{{issue}}” in “{{project}}”",
+    "issueStatusChanged": "{{who}} changed your issue “{{issue}}” to {{status}}",
+    "mentionedInProject": "{{who}} mentioned you in “{{project}}”",
+    "mentionedInIssue": "{{who}} mentioned you in the issue “{{issue}}”",
+    "commentedOnProject": "{{who}} commented on “{{project}}”",
+    "commentedOnIssue": "{{who}} commented on the issue “{{issue}}”",
+    "accessGroup": "{{who}} (@{{username}}) requests access to the group “{{group}}”",
+    "accessIssue": "{{who}} (@{{username}}) requests access to the issue {{key}} “{{issue}}” (group “{{group}}”)",
+    "accessProject": "{{who}} (@{{username}}) requests access to the project “{{project}}” (group “{{group}}”)",
+    "accessProjectIssue": "{{who}} (@{{username}}) requests access to an issue of the project “{{project}}” (group “{{group}}”)",
+    "accessNote": "“{{note}}”"
+  }
+}

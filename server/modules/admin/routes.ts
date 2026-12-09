@@ -44,7 +44,7 @@ export function adminRoutes(app: AppContext): RouteDef[] {
         if (!name) throw new HttpError(400, 'Indica el nombre.');
         if (await repo.userByUsername(username)) throw new HttpError(409, 'Ese nombre de usuario ya existe.');
         const problem = passwordProblem(body.password);
-        if (problem) throw new HttpError(400, problem);
+        if (problem) throw new HttpError(400, problem.message, problem.code);
         const groupIds = await existingGroups(Array.isArray(body.groupIds) ? body.groupIds : []);
         const isAdmin = body.isAdmin === true;
         const id = randomUUID();
@@ -98,7 +98,7 @@ export function adminRoutes(app: AppContext): RouteDef[] {
         }
         if (body.password !== undefined) {
           const problem = passwordProblem(body.password);
-          if (problem) throw new HttpError(400, problem);
+          if (problem) throw new HttpError(400, problem.message, problem.code);
           await repo.updateUser(target.id, { passwordHash: await hashPassword(String(body.password)) });
           if (!self) {
             await repo.deleteSessionsOf(target.id);

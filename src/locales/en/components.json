@@ -1,0 +1,63 @@
+{
+  "picker": {
+    "search": "Search…",
+    "searchLabel": "{{label}}: search",
+    "noResults": "No results",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear selection"
+  },
+  "priority": {
+    "label": "Priority"
+  },
+  "assignee": {
+    "assignee": "Assignee",
+    "lead": "Lead",
+    "noLead": "No lead"
+  },
+  "members": {
+    "label": "Members",
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members",
+    "add": "Add members"
+  },
+  "labels": {
+    "label": "Labels",
+    "add": "Add label"
+  },
+  "state": {
+    "label": "State",
+    "none": "No state"
+  },
+  "filters": {
+    "searchPlaceholder": "Filter…",
+    "searchLabel": "Filter by text",
+    "clearText": "Clear text",
+    "byAssignee": "Filter by assignee",
+    "byPriority": "Filter by priority",
+    "byLabel": "Filter by label",
+    "mine": "Assigned to me",
+    "assignee": "Assignee",
+    "priority": "Priority",
+    "label": "Label",
+    "text": "Text",
+    "textValue": "“{{text}}”",
+    "remove": "Remove filter: {{field}}",
+    "clear": "Clear",
+    "layout": "Layout",
+    "board": "Board",
+    "list": "List",
+    "none": "No filters",
+    "summaryItem": "{{field}}: {{value}}"
+  },
+  "saveView": {
+    "title": "Save view",
+    "name": "View name",
+    "placeholder": "E.g.: My team’s urgent work",
+    "help": "Saves the current filters and layout. It will appear in the sidebar, only for you."
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  }
+}

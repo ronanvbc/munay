@@ -1,3 +1,7 @@
+import type { Language } from './languages';
+import type { NotificationMessage } from './notify';
+import type { QaRepo } from './qa';
+
 export type Id = string;
 
 export type Priority = 'ninguna' | 'baja' | 'media' | 'alta' | 'urgente';
@@ -164,6 +168,8 @@ export interface User {
   lastSeenAt?: number | null;
   /** Tiene Munay abierto ahora mismo. */
   online?: boolean;
+  /** Idioma de la interfaz que eligió, o null si aún no eligió (se usa el del navegador). */
+  language?: Language | null;
 }
 
 interface Group {
@@ -186,7 +192,10 @@ export interface Notification {
   groupId: Id;
   projectId: Id | null;
   kind: NotificationKind;
-  text: string;
+  /** Qué pasó, para redactarlo en el idioma de quien lo lee (avisos desde la V009). */
+  message: NotificationMessage | null;
+  /** Texto ya redactado (en español) de los avisos anteriores; null en los nuevos. */
+  text: string | null;
   actorName: string | null;
   createdAt: number;
   readAt: number | null;
@@ -195,11 +204,12 @@ export interface Notification {
 export interface ViewFilters {
   /** Null shows every visible group. */
   groupId: Id | null;
-  /** 'todos', 'yo', 'sin' (unassigned) or a user id. */
-  assignee: string;
-  priority: Priority | 'todas';
-  /** Label name, matched across groups. */
-  label: string | null;
+  /** Any of: 'yo' (me), 'sin' (unassigned) or user ids. Empty = anyone. */
+  assignees: string[];
+  /** Any of these priorities. Empty = every priority. */
+  priorities: Priority[];
+  /** Any of these label names, matched across groups. Empty = any label or none. */
+  labels: string[];
   text: string;
 }
 
@@ -217,6 +227,8 @@ export interface Bootstrap {
   groups: GroupData[];
   notifications: Notification[];
   views: SavedView[];
+  /** Repositorios de automatización QA de los grupos que ve (shared/qa.ts). */
+  qaRepos: QaRepo[];
 }
 
 export interface AuditEntry {

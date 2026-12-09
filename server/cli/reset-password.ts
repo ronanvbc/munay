@@ -24,7 +24,7 @@ async function main() {
 
     const password = await ask(`Nueva contraseña para ${user.name} (@${user.username}): `);
     const problem = passwordProblem(password);
-    if (problem) throw new Error(problem);
+    if (problem) throw new Error(problem.message);
     if ((await ask('Repítela: ')) !== password) throw new Error('Las contraseñas no coinciden.');
 
     await repo.updateUser(user.id, { passwordHash: await hashPassword(password), active: true });

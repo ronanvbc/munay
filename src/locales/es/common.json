@@ -1,0 +1,32 @@
+{
+  "appName": "Munay",
+  "languageName": "Español",
+  "language": {
+    "label": "Idioma"
+  },
+  "loading": "Cargando Munay…",
+  "actions": {
+    "save": "Guardar",
+    "close": "Cerrar",
+    "cancel": "Cancelar"
+  },
+  "someone": "Alguien",
+  "unassigned": "Sin responsable",
+  "priority": {
+    "ninguna": "Sin prioridad",
+    "baja": "Baja",
+    "media": "Media",
+    "alta": "Alta",
+    "urgente": "Urgente"
+  },
+  "issueStatus": {
+    "abierto": "Abierto",
+    "en_progreso": "En progreso",
+    "cerrado": "Cerrado"
+  },
+  "upload": {
+    "notImage": "«{{name}}» no es PNG, JPEG, GIF, WebP, AVIF ni BMP.",
+    "tooBig": "«{{name}}» supera los {{size}} MB.",
+    "typeNotAllowed": "«{{name}}»: tipo no admitido ({{types}})."
+  }
+}

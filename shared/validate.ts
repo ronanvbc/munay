@@ -259,11 +259,13 @@ export function parseViews(raw: unknown): SavedView[] {
   return raw.map((v) => {
     const view = obj(v, 'vista');
     const f = obj(view.filters, 'filtros');
+    // Una pestaña abierta con la versión anterior aún envía un valor por filtro (`assignee: 'todos'`).
+    const legacy = (single: unknown, none: unknown): unknown[] => (single == null || single === none ? [] : [single]);
     const filters: ViewFilters = {
       groupId: nullableId(f.groupId ?? null, 'grupo'),
-      assignee: name(f.assignee ?? 'todos', 'responsable'),
-      priority: f.priority === 'todas' ? 'todas' : oneOf(f.priority, PRIORITIES, 'prioridad'),
-      label: f.label == null ? null : name(f.label, 'etiqueta'),
+      assignees: list(f.assignees ?? legacy(f.assignee, 'todos'), 'responsable', 100, (x) => name(x, 'responsable')),
+      priorities: list(f.priorities ?? legacy(f.priority, 'todas'), 'prioridad', 20, (x) => oneOf(x, PRIORITIES, 'prioridad')),
+      labels: list(f.labels ?? legacy(f.label, ''), 'etiqueta', 100, (x) => name(x, 'etiqueta')),
       text: name(f.text ?? '', 'texto'),
     };
     return {

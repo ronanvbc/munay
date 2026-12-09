@@ -113,7 +113,9 @@ export const ISSUE_STATUS_LABEL: Record<IssueStatus, string> = {
   cerrado: 'Cerrado',
 };
 
-export const PRIORITY_LABEL: Record<Priority, string> = {
+// Textos en español solo para el historial, que aún se guarda redactado; la interfaz usa
+// common.json → priority.<código>.
+const PRIORITY_LABEL: Record<Priority, string> = {
   ninguna: 'Sin prioridad',
   baja: 'Baja',
   media: 'Media',

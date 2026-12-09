@@ -6,6 +6,7 @@
 //   release/munay-AAAAMMDD-HHMM.tar.gz
 //     munay-AAAAMMDD-HHMM/
 //       dist/ dist-server/ db/   web y servidor compilados, y el SQL del esquema
+//       dist-agent/              el agente local de Automatización QA (se descarga desde la web)
 //       deploy/                  instalar.sh, actualizar.sh, copia-seguridad.sh, restaurar.sh…
 //       scripts/sql/             logins de mínimo privilegio
 //       package.json package-lock.json .npmrc LICENSE VERSION
@@ -37,7 +38,7 @@ const stage = join('release', name);
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 // LICENSE viaja con cada copia: la AGPL exige entregar el texto de la licencia junto al programa.
-for (const item of ['dist', 'dist-server', 'db', 'deploy', 'scripts/sql', 'package.json', 'package-lock.json', '.npmrc', 'LICENSE'])
+for (const item of ['dist', 'dist-server', 'dist-agent', 'db', 'deploy', 'scripts/sql', 'package.json', 'package-lock.json', '.npmrc', 'LICENSE'])
   cpSync(item, join(stage, item), { recursive: true });
 writeFileSync(join(stage, 'VERSION'), `${version}\n`);
 

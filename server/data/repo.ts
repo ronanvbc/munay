@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import sql from 'mssql';
 import { normalizeWorkspace } from '../../shared/logic';
+import { parseNotificationMessage, type NotificationMessage } from '../../shared/notify';
+import type { AgentKind } from '../../shared/agent';
+import type { QaFramework, QaRepo, QaRepoInput } from '../../shared/qa';
+import { isLanguage, type Language } from '../../shared/languages';
 import type { AuditEntry, Id, Notification, NotificationKind, SavedView, User, Workspace } from '../../shared/types';
 import type { SqlConfig } from '../config';
 import { workspaceFromRows, workspacePayload } from './workspaceRows';
@@ -16,6 +20,7 @@ export interface UserRow {
   created_at: number;
   views: string;
   last_seen_at?: number | null;
+  ui_language?: string | null;
 }
 
 export interface GroupRow {
@@ -141,6 +146,41 @@ function normalizeRow<T>(row: Record<string, unknown>): T {
   return row as T;
 }
 
+export interface AgentSettingsRow {
+  kind: AgentKind;
+  base_url: string;
+  model: string;
+  api_key_sealed: string | null;
+  api_key_hint: string | null;
+  updated_at: number;
+}
+
+export interface QaRepoRow {
+  group_id: Id;
+  id: Id;
+  name: string;
+  url: string;
+  branch: string;
+  framework: QaFramework;
+  instructions: string;
+  created_by: Id | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export const toQaRepo = (r: QaRepoRow): QaRepo => ({
+  id: r.id,
+  groupId: r.group_id,
+  name: r.name,
+  url: r.url,
+  branch: r.branch,
+  framework: r.framework,
+  instructions: r.instructions,
+  createdBy: r.created_by,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
 export const toUser = (u: UserRow): User => ({
   id: u.id,
   username: u.username,
@@ -150,6 +190,9 @@ export const toUser = (u: UserRow): User => ({
   createdAt: u.created_at,
   lastSeenAt: u.last_seen_at ?? null,
 });
+
+/** La propia cuenta: lo que ve cualquiera más lo que solo le importa a su dueño (su idioma). */
+export const toSelf = (u: UserRow): User => ({ ...toUser(u), language: isLanguage(u.ui_language) ? u.ui_language : null });
 
 /**
  * Todo el acceso a datos. El código no contiene consultas: solo invoca procedimientos almacenados
@@ -249,13 +292,14 @@ export class Repo {
     });
   }
 
-  async updateUser(id: Id, f: { name?: string; passwordHash?: string; isAdmin?: boolean; active?: boolean }) {
+  async updateUser(id: Id, f: { name?: string; passwordHash?: string; isAdmin?: boolean; active?: boolean; language?: Language }) {
     await this.call('usp_user_update', {
       id,
       name: f.name,
       password_hash: f.passwordHash,
       is_admin: f.isAdmin === undefined ? undefined : f.isAdmin ? 1 : 0,
       active: f.active === undefined ? undefined : f.active ? 1 : 0,
+      ui_language: f.language,
     });
   }
 
@@ -406,6 +450,20 @@ export class Repo {
   }
   imageGroup = async (id: Id) => (await this.one<{ group_id: Id }>('usp_image_group', { id }))?.group_id;
 
+  // ── Agente de IA ──────────────────────────────────────────────────────────────
+  /** La configuración, con la clave de API tal como está guardada (cifrada). */
+  agentSettings = () => this.one<AgentSettingsRow>('usp_agent_settings_get');
+  saveAgentSettings = (s: AgentSettingsRow) => this.call('usp_agent_settings_save', { ...s });
+  deleteAgentSettings = () => this.call('usp_agent_settings_delete');
+
+  // ── Automatización QA ─────────────────────────────────────────────────────────
+  qaRepos = (groupIds: Id[]) => this.call<QaRepoRow>('usp_qa_repo_list', { group_ids: JSON.stringify(groupIds) });
+  qaRepo = (id: Id) => this.one<QaRepoRow>('usp_qa_repo_get', { id });
+  insertQaRepo = (r: { groupId: Id; id: Id; input: QaRepoInput; createdBy: Id; now: number }) =>
+    this.call('usp_qa_repo_insert', { group_id: r.groupId, id: r.id, ...r.input, created_by: r.createdBy, now: r.now });
+  updateQaRepo = (id: Id, input: QaRepoInput, now: number) => this.call('usp_qa_repo_update', { id, ...input, now });
+  deleteQaRepo = (id: Id) => this.call('usp_qa_repo_delete', { id });
+
   // ── Notificaciones ────────────────────────────────────────────────────────────
   insertNotification = (n: {
     id: Id;
@@ -413,7 +471,9 @@ export class Repo {
     groupId: Id;
     projectId: Id | null;
     kind: NotificationKind;
-    text: string;
+    /** Los avisos nuevos llevan `message`; `text` solo los que ya llegan redactados (importados). */
+    message?: NotificationMessage | null;
+    text?: string | null;
     actorName: string | null;
     now: number;
     readAt?: number | null;
@@ -424,7 +484,8 @@ export class Repo {
       group_id: n.groupId,
       project_id: n.projectId,
       kind: n.kind,
-      text: n.text,
+      text: n.text ?? null,
+      message: n.message ? JSON.stringify(n.message) : null,
       actor_name: n.actorName,
       created_at: n.now,
       read_at: n.readAt ?? null,
@@ -436,7 +497,8 @@ export class Repo {
       group_id: Id;
       project_id: Id | null;
       kind: NotificationKind;
-      text: string;
+      text: string | null;
+      message: string | null;
       actor_name: string | null;
       created_at: number;
       read_at: number | null;
@@ -446,6 +508,7 @@ export class Repo {
       groupId: n.group_id,
       projectId: n.project_id,
       kind: n.kind,
+      message: parseNotificationMessage(n.message),
       text: n.text,
       actorName: n.actor_name,
       createdAt: n.created_at,

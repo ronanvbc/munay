@@ -1,0 +1,63 @@
+{
+  "picker": {
+    "search": "Buscar…",
+    "searchLabel": "{{label}}: buscar",
+    "noResults": "Sin resultados",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados",
+    "clear": "Limpiar selección"
+  },
+  "priority": {
+    "label": "Prioridad"
+  },
+  "assignee": {
+    "assignee": "Responsable",
+    "lead": "Lead",
+    "noLead": "Sin lead"
+  },
+  "members": {
+    "label": "Miembros",
+    "count_one": "{{count}} miembro",
+    "count_other": "{{count}} miembros",
+    "add": "Añadir miembros"
+  },
+  "labels": {
+    "label": "Etiquetas",
+    "add": "Añadir etiqueta"
+  },
+  "state": {
+    "label": "Estado",
+    "none": "Sin estado"
+  },
+  "filters": {
+    "searchPlaceholder": "Filtrar…",
+    "searchLabel": "Filtrar por texto",
+    "clearText": "Borrar texto",
+    "byAssignee": "Filtrar por responsable",
+    "byPriority": "Filtrar por prioridad",
+    "byLabel": "Filtrar por etiqueta",
+    "mine": "Asignados a mí",
+    "assignee": "Responsable",
+    "priority": "Prioridad",
+    "label": "Etiqueta",
+    "text": "Texto",
+    "textValue": "«{{text}}»",
+    "remove": "Quitar filtro: {{field}}",
+    "clear": "Limpiar",
+    "layout": "Diseño",
+    "board": "Tablero",
+    "list": "Lista",
+    "none": "Sin filtros",
+    "summaryItem": "{{field}}: {{value}}"
+  },
+  "saveView": {
+    "title": "Guardar vista",
+    "name": "Nombre de la vista",
+    "placeholder": "Ej.: Urgentes de mi equipo",
+    "help": "Guarda los filtros y el diseño actuales. Aparecerá en la barra lateral, solo para ti."
+  },
+  "password": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña"
+  }
+}

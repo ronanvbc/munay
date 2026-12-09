@@ -1,6 +1,6 @@
 /* ---------- Tablero ---------- */
-/* Columnas a toda la altura (toda la columna recibe lo que se suelta) y tarjetas con la información
-   a la vista: grupo, avance, prioridad, responsable, issues y última actualización. */
+/* Columnas a toda la altura (toda la columna recibe lo que se suelta) con un resumen arriba, y
+   tarjetas con etiquetas, estado, descripción, avance de issues, participantes y fecha de entrega. */
 .board {
   flex: 1;
   display: flex;
@@ -17,7 +17,7 @@
   min-height: 0;
   padding: 0 6px 6px;
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   background: color-mix(in srgb, var(--panel) 55%, transparent);
   transition:
     border-color 0.12s,
@@ -35,17 +35,32 @@
 .column-header {
   position: sticky;
   top: 0;
+  padding: 12px 6px 10px;
+}
+.column-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 6px 10px;
-  flex-wrap: wrap;
 }
 .column-header h2 {
   font-size: 13px;
   font-weight: 600;
 }
 .count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--hover);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.column-summary {
+  margin: 4px 0 0;
   color: var(--text-3);
   font-size: 12px;
 }
@@ -56,9 +71,6 @@
 .column:hover .column-add,
 .column-add:focus-visible {
   opacity: 1;
-}
-.quick-add {
-  flex-basis: 100%;
 }
 .quick-add input {
   width: 100%;
@@ -80,10 +92,42 @@
   text-align: center;
   font-size: 12px;
 }
+.column-empty-rich {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px;
+  line-height: 1.45;
+}
+.column-empty-rich strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.column-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size: 12.5px;
+  text-align: left;
+}
+.column-foot:hover {
+  color: var(--text);
+}
+
+/* Tarjeta */
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -93,12 +137,15 @@
   user-select: none;
   transition:
     border-color 0.12s,
-    background 0.12s,
+    box-shadow 0.12s,
     transform 0.12s;
 }
+/* Al pasar por encima se resalta con el color del estado (azul en «En progreso»…). */
 .card:hover {
-  border-color: var(--border-strong);
-  background: var(--hover);
+  border-color: var(--state, var(--accent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--state, var(--accent)) 35%, transparent),
+    0 4px 18px color-mix(in srgb, var(--state, var(--accent)) 18%, transparent);
 }
 .card:active {
   cursor: grabbing;
@@ -118,51 +165,120 @@
   object-fit: cover;
   border-radius: var(--radius) var(--radius) 0 0;
 }
-.card-top {
+.card-tags {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .card-group {
   display: inline-flex;
-  margin-top: 1px;
+}
+.card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.card-badge {
+  --badge: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--badge) 14%, transparent);
+  color: var(--badge);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card-badge .prio {
+  margin: 0;
+  color: currentColor;
+}
+.card-badge-urgente,
+.card-badge-alta {
+  --badge: var(--danger);
+}
+.card-badge-media {
+  --badge: var(--warn);
+}
+.card-badge-baja,
+.card-badge-done {
+  --badge: var(--success);
+}
+.card-badge-started {
+  --badge: var(--state, var(--accent));
 }
 .card-title {
-  flex: 1;
-  min-width: 0;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.card-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
+.card-desc {
+  margin: -4px 0 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.card-icons .prio {
-  margin: 0;
-}
-.progress-ring {
-  flex: none;
-  color: var(--warn);
-}
-.progress-ring-done {
-  color: var(--success);
-}
-.card-meta {
+
+/* Avance de issues: 10 segmentos; los encendidos llevan el color del estado. */
+.card-progress {
   display: flex;
   align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.card-progress strong {
+  color: var(--text);
+}
+.card-progress-idle {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  color: var(--text-3);
+}
+.segments {
+  display: inline-block;
+  flex: none;
+  width: 96px;
+  height: 6px;
+  background: linear-gradient(to right, var(--state, var(--accent)) var(--fill, 0%), var(--border-strong) var(--fill, 0%));
+  mask-image: repeating-linear-gradient(to right, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+}
+.card-progress-idle .segments {
+  opacity: 0.6;
+}
+
+/* Pie: participantes a la izquierda; fecha de entrega, actividades y comentarios a la derecha. */
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.card-foot-meta {
+  display: inline-flex;
+  align-items: center;
   gap: 12px;
+  margin-left: auto;
   color: var(--text-3);
   font-size: 12px;
 }
-.card-meta span {
+.card-foot-meta span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.card-meta .card-time {
-  margin-left: auto;
-  white-space: nowrap;
+/* Completada: solo lo esencial (etiquetas, insignia, título y pie). */
+.card-done .card-title {
+  font-weight: 500;
 }

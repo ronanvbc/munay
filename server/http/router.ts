@@ -43,26 +43,34 @@ export function createHttpServer(o: Options) {
 
     if (!url.pathname.startsWith('/api/')) {
       if ((method === 'GET' || method === 'HEAD') && (await serveStatic(o.staticRoot, url.pathname, res))) return;
-      throw new HttpError(404, 'No encontrado.');
+      throw new HttpError(404, 'No encontrado.', 'http.notFound');
     }
     // Cross-site forms cannot set custom headers, so this blocks CSRF on every write.
-    if (method !== 'GET' && req.headers['x-munay'] !== '1') throw new HttpError(403, 'Petición no permitida.');
+    if (method !== 'GET' && req.headers['x-munay'] !== '1') throw new HttpError(403, 'Petición no permitida.', 'http.forbidden');
 
     const route = routes.find((r) => r.method === method && r.regex.test(url.pathname));
-    if (!route) throw new HttpError(404, 'No encontrado.');
+    if (!route) throw new HttpError(404, 'No encontrado.', 'http.notFound');
     const match = route.regex.exec(url.pathname)!;
     const params = Object.fromEntries(route.names.map((n, i) => [n, decodeURIComponent(match[i + 1])]));
 
     const user = await o.authenticate(req);
-    if (route.access !== 'public' && !user) throw new HttpError(401, 'Inicia sesión para continuar.');
+    if (route.access !== 'public' && !user) throw new HttpError(401, 'Inicia sesión para continuar.', 'http.unauthorized');
     if (route.access === 'admin' && !can(user ? { id: user.id, isAdmin: user.is_admin === 1 } : null, 'admin.console'))
-      throw new HttpError(403, 'Solo para administradores.');
+      throw new HttpError(403, 'Solo para administradores.', 'http.adminOnly');
 
     const result = await route.handler({ req, res, params, user, ip: clientIp(req, o.trustProxy ?? false) });
     if (result === HANDLED) return;
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(result));
   }
+
+  /** `{ error, code?, params? }`: la web traduce `code`; `error` es el texto para quien use la API. */
+  const errorBody = (e: unknown, status: number) =>
+    status === 500
+      ? { error: 'Error interno del servidor.', code: 'http.internal' }
+      : e instanceof HttpError && e.code
+        ? { error: e.message, code: e.code, ...(e.params ? { params: e.params } : {}) }
+        : { error: (e as Error).message };
 
   return createServer((req, res) => {
     handle(req, res).catch((e: unknown) => {
@@ -73,7 +81,7 @@ export function createHttpServer(o: Options) {
         return;
       }
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: status === 500 ? 'Error interno del servidor.' : (e as Error).message }));
+      res.end(JSON.stringify(errorBody(e, status)));
     });
   });
 }
